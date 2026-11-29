@@ -197,7 +197,7 @@ runs:
     - name: Release generation
       id: release_gen
       if: inputs.dev-release != 'true'
-      uses: agilecustoms/release-gen@v5.0.3
+      uses: agilecustoms/release-gen@v5.0.8
       with:
         changelog_file: ${{ inputs.changelog-file }}
         changelog_title: ${{ inputs.changelog-title }}
@@ -272,7 +272,7 @@ runs:
 
     - name: Setup Maven CodeArtifact
       if: inputs.aws-codeartifact-maven
-      uses: agilecustoms/setup-maven-codeartifact@v2.5.0
+      uses: agilecustoms/setup-maven-codeartifact@v2.5.7
       with:
         aws-account: ${{ inputs.aws-account }}
         aws-codeartifact-domain: ${{ inputs.aws-codeartifact-domain }}
@@ -331,7 +331,7 @@ runs:
 
     - name: Publish to S3
       if: steps.init.outputs.aws_s3
-      uses: agilecustoms/publish-s3@v2.2.8
+      uses: agilecustoms/publish-s3@v2.2.13
       with:
         access-key-id: ${{ steps.login-aws.outputs.aws-access-key-id }}
         aws-region: ${{ inputs.aws-region }}
