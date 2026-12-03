@@ -198,7 +198,9 @@ and files uploaded at `{aws-s3-bucket}/{current-repo-name}/feature-login/`
 `agilecustoms/release` action adds tag `Release` to each S3 object.
 In normal mode `Release=true`, in dev-release mode `Release=false`.
 It is important for security and cleanup:
-- you can configure S3 lifecycle rule to auto-remove objects with tag `Release=false` after 30 days
+- you can configure S3 lifecycle rule to auto-remove objects with tag `Release=false` after 30 days.
+  Normal release removes files that are not in a new build (ex: in `latest/`), dev-release does not:
+  they stay until the lifecycle rule removes them
 - IAM role (e.g. `ci/publisher-dev`) used in dev-release workflow can distinguish between normal release
   and dev-release:
   it allows to override `Release=false` objects and deny to override `Release=true`
