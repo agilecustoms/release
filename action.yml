@@ -222,7 +222,7 @@ runs:
 ## Phase 3.1 - Log in AWS
 
     - name: Log in AWS
-      if: steps.init.outputs.aws_s3 || inputs.aws-ecr || inputs.aws-codeartifact-maven
+      if: steps.init.outputs.aws_s3 || inputs.aws-ecr == 'true' || inputs.aws-codeartifact-maven
       id: login-aws
       uses: aws-actions/configure-aws-credentials@v6
       with:
@@ -231,7 +231,7 @@ runs:
         role-to-assume: arn:aws:iam::${{ inputs.aws-account }}:role/${{ inputs.aws-role }}
 
     - name: Log in Amazon ECR
-      if: inputs.aws-ecr
+      if: inputs.aws-ecr == 'true'
       id: login-ecr
       uses: aws-actions/amazon-ecr-login@v2 # outputs.registry = {acc_id}.dkr.ecr.{region}.amazonaws.com
 
@@ -343,7 +343,7 @@ runs:
         versions: ${{ steps.version.outputs.tags }}
 
     - name: Push Docker image in ECR
-      if: inputs.aws-ecr
+      if: inputs.aws-ecr == 'true'
       shell: bash
       env:
         SERVICE: ${{ steps.init.outputs.service }}
