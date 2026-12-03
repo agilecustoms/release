@@ -331,7 +331,7 @@ runs:
 
     - name: Publish to S3
       if: steps.init.outputs.aws_s3
-      uses: agilecustoms/publish-s3@v2.2.15
+      uses: agilecustoms/publish-s3@v2.2.16
       with:
         access-key-id: ${{ steps.login-aws.outputs.aws-access-key-id }}
         aws-region: ${{ inputs.aws-region }}
