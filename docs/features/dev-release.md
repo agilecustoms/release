@@ -200,28 +200,28 @@ What can a malicious developer do?
 ### S3 Risks
 
 Feature branch name is used as suffix for dev-release artifacts,
-so `ci/publisher-dev` can only put objects at path `mycompany-dist/*/feature*`.
+so `ci/publisher-dev` can only put objects at path `mycompany-dist/*/feature-*`.
 Imagine a software product which release consists of multiple files like this:
 ```
 <bucket>/myservice/1.2.3/
-├── feature/
+├── feature-x/
 │   └── file      <-- vulnerable
 ├── other-dir/
 │   └── file      <-- secure
 └── file          <-- secure
 ```
 In this case (again if no `CODEOWNERS`) a malicious developer can create a feature branch with a custom workflow
-where they assume `ci/publisher-dev` role and put objects into `s3://mycompany-dist/myservice/1.2.3/feature/*`.
+where they assume `ci/publisher-dev` role and put objects into `s3://mycompany-dist/myservice/1.2.3/feature-x/*`.
 So the risks are:
 
-1. during a certain period of time a malicious file `s3://mycompany-dist/myservice/1.2.3/feature/file`
+1. during a certain period of time a malicious file `s3://mycompany-dist/myservice/1.2.3/feature-x/file`
    is stored (and served!) among normal files
-2. malicious developer can put file `s3://mycompany-dist/myservice/1.2.3/feature/file2`.
-   In this case it is not an override, it is a new file. Might not be a problem if no one use it, or might be a problem
-   if your software does something with all files in `feature/` directory
+2. malicious developer can put file `s3://mycompany-dist/myservice/1.2.3/feature-x/file2`.
+   In this case it is not an override, it is a new file. Might not be a problem if no one uses it, or might be a problem
+   if your software does something with all files in `feature-x/` directory
 3. According to IAM policy, the file can be put only with tag `Release=false` and according to S3 lifecycle rule,
-   it will be auto-deleted in 7 days, so a malicious developer can effectively _delete_ normal files in
-   `feature/` directory
+   it will be auto-deleted in 30 days, so a malicious developer can effectively _delete_ normal files in
+   `feature-x/` directory
 
 ### ECR Risks
 
