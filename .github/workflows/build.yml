@@ -232,8 +232,8 @@ jobs:
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.0 [skip ci]" ]]
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH")" ]]
           [[ "$(git -C "$ORIGIN" show "$BRANCH:package.json" | jq -r .version)" == "1.0.0" ]]
-          git -C "$ORIGIN" show "$BRANCH:CHANGELOG.md" | grep -q '^## 1.0.0'
-          git -C "$ORIGIN" show "$BRANCH:CHANGELOG.md" | grep -q 'first feature'
+          grep -q '^## 1.0.0' <<< "$(git -C "$ORIGIN" show "$BRANCH:CHANGELOG.md")"
+          grep -q 'first feature' <<< "$(git -C "$ORIGIN" show "$BRANCH:CHANGELOG.md")"
 
 
       - name: Test 2. Setup fix commit
@@ -389,9 +389,9 @@ jobs:
           [[ "$GIT_TAG" == "v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "latest v1 v1.0 v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" show "$BRANCH:package.json" | jq -r .version)" == "1.0.0" ]]
-          git -C "$ORIGIN" show "$BRANCH:pom.xml" | grep -q '<version>1.0.0</version>'
-          git -C "$ORIGIN" show "$BRANCH:pyproject.toml" | grep -q '^version = "1.0.0"$'
-          git -C "$ORIGIN" show "$BRANCH:uv.lock" | grep -A1 '^name = "sandbox"$' | grep -q '^version = "1.0.0"$'
+          grep -q '<version>1.0.0</version>' <<< "$(git -C "$ORIGIN" show "$BRANCH:pom.xml")"
+          grep -q '^version = "1.0.0"$' <<< "$(git -C "$ORIGIN" show "$BRANCH:pyproject.toml")"
+          grep -q '^version = "1.0.0"$' <<< "$(git -C "$ORIGIN" show "$BRANCH:uv.lock" | grep -A1 '^name = "sandbox"$')"
 
 
       - name: Test 2. Setup fix commit
@@ -422,9 +422,9 @@ jobs:
           [[ "$GIT_TAG" == "release-2.0.0" ]]
           [[ "$(git -C "$ORIGIN" rev-parse release-2.0.0)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH")" ]]
           [[ "$(git -C "$ORIGIN" show "$BRANCH:package.json" | jq -r .version)" == "2.0.0" ]]
-          git -C "$ORIGIN" show "$BRANCH:pom.xml" | grep -q '<version>2.0.0</version>'
-          git -C "$ORIGIN" show "$BRANCH:pyproject.toml" | grep -q '^version = "2.0.0"$'
-          git -C "$ORIGIN" show "$BRANCH:uv.lock" | grep -A1 '^name = "sandbox"$' | grep -q '^version = "2.0.0"$'
+          grep -q '<version>2.0.0</version>' <<< "$(git -C "$ORIGIN" show "$BRANCH:pom.xml")"
+          grep -q '^version = "2.0.0"$' <<< "$(git -C "$ORIGIN" show "$BRANCH:pyproject.toml")"
+          grep -q '^version = "2.0.0"$' <<< "$(git -C "$ORIGIN" show "$BRANCH:uv.lock" | grep -A1 '^name = "sandbox"$')"
 
   # Prerelease branch: version gets a prerelease suffix (v1.0.0-alpha.1),
   # and the channel is saved in git notes, so the next prerelease continues the sequence (alpha.2, alpha.3)
@@ -481,7 +481,7 @@ jobs:
           head=$(git -C "$ORIGIN" rev-parse "$BRANCH")
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.1)" == "$head" ]]
           [[ "$(git -C "$ORIGIN" rev-parse beta)" == "$head" ]]
-          git -C "$ORIGIN" notes --ref semantic-release show "$head" | grep -q '"beta"'
+          grep -q '"beta"' <<< "$(git -C "$ORIGIN" notes --ref semantic-release show "$head")"
           [[ "$(git -C "$ORIGIN" show "$BRANCH:package.json" | jq -r .version)" == "1.0.0-alpha.1" ]]
 
 
