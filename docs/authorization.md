@@ -44,7 +44,7 @@ Then configure this environment so that only protected branches can use it.
 Finally, in the release workflow (assuming it is run on push in protected branch) you specify `environment: release`
 to access a secret
 
-`agilecustoms/release` action takes this PAT via env variable `GH_TOKEN`:
+`agilecustoms/release` action takes this PAT via input `github-token`:
 ```yaml
 jobs:
   Release:
@@ -54,9 +54,31 @@ jobs:
       # ...
       - name: Release
         uses: agilecustoms/release@v6
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }} # secret can have any name, use `GH_TOKEN` for consistency
+        with:
+          github-token: ${{ secrets.GH_TOKEN }} # secret can have any name, use `GH_TOKEN` for consistency
 ```
+
+### GitHub App instead of PAT (recommended)
+
+PAT is long-lived, tied to a person and often has broad scope: all repos, Workflows write.
+A GitHub App is an org-owned identity instead:
+1. create a GitHub App (org settings > Developer settings): repository permission `Contents "Read and write"` only,
+   webhook off, install it on the repos to release
+2. add the App as bypass actor in the branch and tag rulesets (instead of the role of the PAT owner)
+3. put the App's client ID in an org variable and its private key in the `release` environment secret
+
+```yaml
+      - name: Release
+        uses: agilecustoms/release@v6
+        with:
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+```
+
+The action mints a token from the private key in its first step, before any third-party action runs.
+The token is for the current repo only, `contents: write`, expires in 1 hour and is revoked at the end of the job.
+Only the steps that push and create a GitHub release get it.
+A PAT passed via input `github-token` is also given only to these steps
 
 One problem remains: what if two "bad" developers act together:
 one creates a PR to change the release workflow to print PAT,
@@ -170,20 +192,21 @@ jobs:
 
       - name: Release
         uses: agilecustoms/release@v6
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }} # your PAT
+        with:
+          github-token: ${{ secrets.GH_TOKEN }} # your PAT
 ```
 
 ### use PAT with actions/checkout
 
 You have a choice **how to pass this PAT**:
 
-Option 1 (recommended): pass PAT in `agilecustoms/release` env variable `GH_TOKEN`
+Option 1 (recommended): pass PAT in `agilecustoms/release` input `github-token`
+(deprecated: env variable `GH_TOKEN`)
 ```yaml
 - name: Release
   uses: agilecustoms/release@v6
-  env:
-     GH_TOKEN: ${{ secrets.GH_TOKEN }}
+  with:
+     github-token: ${{ secrets.GH_TOKEN }}
 ```
 
 Option 2: pass PAT in `actions/checkout` `token` parameter
@@ -196,10 +219,10 @@ Option 2: pass PAT in `actions/checkout` `token` parameter
 
 You must use Option 1 to make a GH release (input `release-gh` is `true` by default).
 If not use GH releases, you can choose Option 1 or 2, but Option 1 is still recommended —
-it limits write access only to one step (`agilecustoms/release`).
+it limits write access to the steps of `agilecustoms/release` that push and create GH release.
 In Option 2 all steps (after checkout) effectively have permission to commit and push in protected branch
 
-Secret name could be different, I use `GH_TOKEN` for consistency with env variable
+Secret name could be different, I use `GH_TOKEN` for consistency
 
 [ci-publisher-role]: https://github.com/agilecustoms/terraform-aws-ci-publisher#how-to-create-a-role-with-this-policy
 [dev-release]: ./features/dev-release.md
