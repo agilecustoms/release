@@ -3,19 +3,19 @@ name = "env-api"
 version = "2.0.2"
 description = "Service to manage environments in non-prod accounts"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 authors = [
     { name = "Alexey Chekulaev" }
 ]
 
 dependencies = [
-    "mypy-boto3-dynamodb>=1.43.0",
-    "mypy-boto3-events>=1.43.0",
-    "mypy-boto3-s3>=1.43.14",
+    "mypy-boto3-dynamodb>=1.45.0",
+    "mypy-boto3-events>=1.45.0",
+    "mypy-boto3-s3>=1.45.0",
 ]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.17.4",
-    "pytest>=9.0.3",
+    "ruff>=0.17.7",
+    "pytest>=9.2.0",
 ]
