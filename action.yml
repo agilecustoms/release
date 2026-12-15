@@ -5,6 +5,12 @@ branding:
   icon: package
   color: green
 inputs:
+  app-client-id:
+    description: 'Client ID of a GitHub App that can bypass branch and tag protection rules. Used with `app-private-key`'
+    required: false
+  app-private-key:
+    description: 'Private key of the GitHub App. The action mints a token (this repo, contents write, expires in 1 hour) to push and create GitHub release'
+    required: false
   aws-account:
     description: 'AWS account to publish artifacts to. Not needed if there are no artifacts, just git tag'
     required: false
@@ -67,6 +73,9 @@ inputs:
     required: false
   gcp-workload-identity-provider:
     description: 'Workload Identity Provider full name: `projects/{number}/locations/global/workloadIdentityPools/{pool}/providers/{id}`'
+    required: false
+  github-token:
+    description: 'Token (PAT) to push and create GitHub release, alternative to `app-*` inputs. If not set, env variable `GH_TOKEN` (deprecated) is used'
     required: false
   java-cache:
     description: 'Enabled by default, specify empty string to disable caching'
@@ -147,13 +156,36 @@ runs:
           echo "Error: agilecustoms/release doesn't support on: pull_request/pull_request_target as a trigger" >&2; exit 1
         fi
 
-## Phase 1.2 - Validate secrets (tokens) passed via env variables
+## Phase 1.2 - Validate secrets (tokens) passed via inputs or env variables
 
     - name: Validate GH token
-      if: inputs.release-gh == 'true' && inputs.dev-release != 'true' && !env.GH_TOKEN
+      if: inputs.release-gh == 'true' && inputs.dev-release != 'true' && !(inputs.app-private-key || inputs.github-token || env.GH_TOKEN)
       shell: bash
       run: |
-        echo "Error: env variable GH_TOKEN is required to create GH release, you can pass $ {{ github.token }} or PAT" >&2; exit 1
+        echo "Error: app-client-id/app-private-key, github-token or env variable GH_TOKEN is required to create GH release" >&2; exit 1
+
+    - name: Validate GitHub App inputs
+      if: (inputs.app-client-id != '') != (inputs.app-private-key != '')
+      shell: bash
+      run: |
+        echo "Error: app-client-id and app-private-key must be set together" >&2; exit 1
+
+    - name: Warn deprecated GH_TOKEN
+      if: env.GH_TOKEN
+      shell: bash
+      run: |
+        echo "::warning title=env variable GH_TOKEN is deprecated::It is visible to all steps of the action, incl. third-party ones. Use inputs app-client-id/app-private-key (GitHub App) or github-token, they are given only to the steps that push, and don't pass GH_TOKEN to this step. GH_TOKEN will be removed in the next major version"
+
+    # first step that sees the private key, before any third-party action runs in this job,
+    # later steps see only the token: this repo, contents write, expires in 1 hour, revoked at the end of the job
+    - name: GitHub App token
+      id: app-token
+      if: inputs.app-private-key && inputs.dev-release != 'true'
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        permission-contents: write
 
     - name: Validate npm visibility
       if: inputs.npm-publish == 'true' && ! (inputs.npm-visibility == 'public' || inputs.npm-visibility == 'private')
@@ -391,10 +423,12 @@ runs:
 #        exit 1
 
     # see script for permissions needed to push and how GH_TOKEN is applied
+    # token goes only to the steps that need it: App token, else input github-token, else env GH_TOKEN of the caller
     - name: Git push
       if: inputs.dev-release != 'true'
       shell: bash
       env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token || env.GH_TOKEN }}
         CHANGELOG_FILE: ${{ inputs.changelog-file }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         GIT_TAGS: ${{ steps.version.outputs.git_tags }}
@@ -410,6 +444,8 @@ runs:
     - name: GitHub Release
       if: inputs.dev-release != 'true' && inputs.release-gh == 'true' && steps.release_gen.outputs.notes_tmp_file
       shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token || env.GH_TOKEN }}
       run: |
         # GitHub Release
         gh release create ${{ steps.version.outputs.git_tag }} --notes-file ${{ steps.release_gen.outputs.notes_tmp_file }}

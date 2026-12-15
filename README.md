@@ -103,6 +103,8 @@ _There are no required inputs. The action only controls that the combination of 
 
 | Name                           | Default           | Description                                                    |
 |--------------------------------|-------------------|----------------------------------------------------------------|
+| app-client-id                  |                   | GitHub App to push (instead of PAT), [details][authorization]  |
+| app-private-key                |                   | Private key of the GitHub App, used with `app-client-id`       |
 | aws-account                    |                   | AWS account to publish artifacts to                            |
 | aws-codeartifact-domain        |                   | AWS CodeArtifact domain name, e.g., `mycompany`                |
 | aws-codeartifact-maven         |                   | `build` or `publish`, see details                              |
@@ -122,6 +124,7 @@ _There are no required inputs. The action only controls that the combination of 
 | gcp-region                     |                   | Region of Artifact Registry repository, e.g. `us-east1`        |
 | gcp-service-account            |                   | Service account short name to impersonate, e.g. `ci-publisher` |
 | gcp-workload-identity-provider |                   | Workload Identity Provider full name, see details              |
+| github-token                   |                   | PAT to push, replaces deprecated env variable `GH_TOKEN`       |
 | java-cache                     | maven             | Maven dependency cache, empty string `""` disables it          |
 | java-cache-dependency-path     | **/pom.xml        | Files hashed into the Maven cache key                          |
 | java-cache-key                 | default           | Name of the Maven cache to restore, see details                |
@@ -187,9 +190,12 @@ Details:
 
 ### Environment variables
 
-| Name     | Description                                                                      |
-|----------|----------------------------------------------------------------------------------|
-| GH_TOKEN | GH PAT that can bypass branch and tag protection rules, [details][authorization] |
+| Name     | Description                                                                                                                                    |
+|----------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| GH_TOKEN | Deprecated: env variable of the step is visible to all steps of the action. Use inputs `app-*` or `github-token`, see [details][authorization] |
+
+One of `app-client-id` + `app-private-key`, `github-token` or (deprecated) `GH_TOKEN` is required
+to push to a protected branch and create a GitHub release
 
 ## Ecosystem
 
@@ -199,7 +205,7 @@ The action comes with an **ecosystem**:
 - Terraform modules to provide AWS policies to
   [read](https://registry.terraform.io/modules/agilecustoms/ci-builder/aws/latest) and
   [publish](https://registry.terraform.io/modules/agilecustoms/ci-publisher/aws/latest) artifacts
-- GitHub actions to use in build workflows, e.g.,
+- GitHub Actions to use in build workflows, e.g.,
   [setup-maven-codeartifact](https://github.com/agilecustoms/setup-maven-codeartifact)
 - documentation and examples for all supported [artifact types][artifact-types]
 - [Authorization and Security][authorization] — how to make releases secure, including self-service

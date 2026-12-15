@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
 
 
-      - name: Test 1. Should fail if GH_TOKEN is not passed and release-gh is true
+      - name: Test 1. Should fail if no token (app-*, github-token, GH_TOKEN) is passed and release-gh is true
         id: test1
         continue-on-error: true
         uses: ./
@@ -49,6 +49,21 @@ jobs:
         if: steps.test1.outcome != 'failure'
         run: |
           echo "Expected failure, got ${{ steps.test1.outcome }}"
+          exit 1
+
+
+      - name: Test 1a. Should fail if app-private-key is passed without app-client-id
+        id: test1a
+        continue-on-error: true
+        uses: ./
+        with:
+          app-private-key: not-a-key
+          release-gh: false
+
+      - name: Test 1a. Verify it failed
+        if: steps.test1a.outcome != 'failure'
+        run: |
+          echo "Expected failure, got ${{ steps.test1a.outcome }}"
           exit 1
 
 
