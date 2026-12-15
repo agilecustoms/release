@@ -33,8 +33,10 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
   `docs/troubleshooting.md` (steps)
 - new artifact type checklist: `docs/contribution.md`.
   After the first real release with a new feature add a row in `docs/test-coverage.md`
-- examples in `docs/examples/` mirror real repos (env-api, tt-web, envctl, java-parent,
-  gha-release); when a real repo changes,
+- examples in `docs/examples/` are based on real repos (env-api, tt-web, envctl, java-parent,
+  gha-release), but show the best current practice, not an exact copy: when a new version appears
+  (action, runtime, library: ex Node, Java, `setup-uv`), update examples and docs right away,
+  even if the real repo is behind. When a real repo changes how it releases,
   check that the example and the doc text about it still agree.
   Examples call `agilecustoms/release@v6` with explicit inputs
   (or `mycompany/gha-release`), not agilecustoms internals

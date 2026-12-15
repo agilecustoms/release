@@ -30,7 +30,7 @@ jobs:
           aws-region: 'us-east-1'
           aws-role: 'ci/builder'
           java-distribution: 'corretto'
-          java-version: '23'
+          java-version: '25'
 
       - name: Maven build
         run: mvn --no-transfer-progress verify

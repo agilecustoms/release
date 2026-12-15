@@ -131,7 +131,7 @@ see [build.yml](../examples/env-cleanup/.github/workflows/build.yml) workflow fi
     aws-region: 'us-east-1'
     aws-role: 'ci/builder'
     aws-codeartifact-domain: agilecustoms
-    java-version: '23'
+    java-version: '25'
     java-distribution: 'corretto'
 ```
 
