@@ -1,5 +1,43 @@
 # Changelog
 
+## [6.2.1](https://github.com/agilecustoms/release/compare/v6.2.0...v6.2.1) (2026-12-15)
+
+### Dependencies update
+
+* .releaserc.json same as gha-release: build: releases a patch, 'Dependencies update' section ([46908bf](https://github.com/agilecustoms/release/commit/46908bf0a7dc9ca9315ce7279a46f64c44386e68))
+* make lint (actionlint, shellcheck of scripts), pre-commit hook and CI Validate job run it ([03108b3](https://github.com/agilecustoms/release/commit/03108b3b9efed4a8efdcf071f0b11f0129b55f17))
+* test checks use grep with here-string, not a pipe (shellcheck SC2337: grep -q in pipefail races) ([13d114e](https://github.com/agilecustoms/release/commit/13d114e6e265bbd0b74cf99709bbe3d8bd12825d))
+
+### Documentation
+
+* AGENTS.md sections in rule 003 order [skip ci] ([158e958](https://github.com/agilecustoms/release/commit/158e958584659a710fa79a3ff55c9f2d8b6d73f7))
+* AGENTS.md w/o description and placeholders rule (in README and code-standards) [skip ci] ([e4d2685](https://github.com/agilecustoms/release/commit/e4d2685b03c03c274426de59f047d1a1fd1d9b23))
+* AGENTS.md w/o pointer to shared rules, implicit by directory hierarchy ([df88f5f](https://github.com/agilecustoms/release/commit/df88f5ff0a0ace6ca5d3ea80658c54df50e33385))
+* dev-release S3 path is feature-*, auto-delete in 30 days ([db2c90a](https://github.com/agilecustoms/release/commit/db2c90a031c2c7ee616dbd61b399617b52986af2))
+* examples show the latest versions (Java 25, Node 26, Python 3.15, setup-uv 10.4.2) ([3b060d6](https://github.com/agilecustoms/release/commit/3b060d6255fb92eee08c0e3adaf561ef9f31a3c6))
+* md reference-style links, grouped at the bottom [skip ci] ([0db6595](https://github.com/agilecustoms/release/commit/0db6595b71859bebcc2cf6a65bb833889c94ca9a))
+* md tables within 120 chars [skip ci] ([a050028](https://github.com/agilecustoms/release/commit/a0500285ddaee3f47e21b7a49ceae4f642cbfa21))
+* README and AGENTS.md lines within 120 chars, long input descriptions in Details ([88c1d35](https://github.com/agilecustoms/release/commit/88c1d35590af0317ff79343283d567ccf252ef38))
+* README structure per repo-standards rule 002, AGENTS.md Tech summary, Context, Development ([8c61551](https://github.com/agilecustoms/release/commit/8c6155198e07aded94de48cefa3e643b17d8227f))
+* release procedure in docs/contribution.md, referenced from AGENTS.md ([6ef0abd](https://github.com/agilecustoms/release/commit/6ef0abd813ef718a68dc3817045e3f75108afcfe))
+* revert dev-release.md table [skip ci] ([9ad50bb](https://github.com/agilecustoms/release/commit/9ad50bb6bb4d5564e8f1f40da748be3d84ed4031))
+* shorter dev-release.md comparison table [skip ci] ([09297d2](https://github.com/agilecustoms/release/commit/09297d24a6cdf27856758bbed27bdf341849465d))
+* wrap md lines at 120 chars [skip ci] ([b3c7a84](https://github.com/agilecustoms/release/commit/b3c7a84b382d51b615b63c44782d06b5944a639e))
+
+### Bug Fixes
+
+* aws-ecr false is not treated as true ([7f1be18](https://github.com/agilecustoms/release/commit/7f1be180f1b235a950179994fd4fb0aa86b565c0))
+
+### Miscellaneous
+
+* bump release-gen to v5.0.9, publish-s3 to v2.2.15 ([e46b2a4](https://github.com/agilecustoms/release/commit/e46b2a46468e50e82c1e284e6c798d66887e8436))
+* publish-s3 v2.2.15 -> v2.2.16: dev-release does not delete old files ([fc8c5be](https://github.com/agilecustoms/release/commit/fc8c5be946d653a2bf46e0c5cfd449ebf691ae37))
+* publish-s3 v2.2.16 -> v2.2.17 (bundled with esbuild), release-gen v5.0.9 -> v5.0.12 (deps within ranges) ([545d090](https://github.com/agilecustoms/release/commit/545d0903390ac5a06f4a07f8b78781f244f38e88))
+* release-gen v5.0.3 -> v5.0.8, setup-maven-codeartifact v2.5.0 -> v2.5.7, publish-s3 v2.2.8 -> v2.2.13 ([0fbdeb9](https://github.com/agilecustoms/release/commit/0fbdeb9e5c27d5b9f6d74dda820c8f9142a5452b))
+* setup-uv v10.3.3 -> v10.4.0 ([8c10a97](https://github.com/agilecustoms/release/commit/8c10a9711d0039ba7c712f2ec126fc1eff3c8f21))
+* update dependencies (release-gen 5.0.14, publish-s3 2.2.18, setup-uv 10.4.2) ([659510e](https://github.com/agilecustoms/release/commit/659510e3f6fbc61b746247e2e1a2533345f4ba4e))
+
+
 ## [6.2.0](https://github.com/agilecustoms/release/compare/v6.1.1...v6.2.0) (2026-11-15)
 
 ### Documentation
