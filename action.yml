@@ -448,9 +448,14 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token || env.GH_TOKEN }}
+        PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
       run: |
-        # GitHub Release
-        gh release create ${{ steps.version.outputs.git_tag }} --notes-file ${{ steps.release_gen.outputs.notes_tmp_file }}
+        # GitHub Release, marked as prerelease on a prerelease branch
+        args=()
+        if [ "$PRERELEASE" = "true" ]; then
+          args+=(--prerelease)
+        fi
+        gh release create ${{ steps.version.outputs.git_tag }} --notes-file ${{ steps.release_gen.outputs.notes_tmp_file }} "${args[@]}"
 
 ## Phase 8 - Print summary
 
