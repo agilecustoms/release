@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.3.2](https://github.com/agilecustoms/release/compare/v6.3.1...v6.3.2) (2026-12-16)
+
+### Bug Fixes
+
+* GitHub release from a prerelease branch is marked as prerelease ([e5fd2e0](https://github.com/agilecustoms/release/commit/e5fd2e06ee47d986330120410f2d65c0499f4152))
+
+
 ## [6.3.1](https://github.com/agilecustoms/release/compare/v6.3.0...v6.3.1) (2026-12-16)
 
 ### Dependencies update
