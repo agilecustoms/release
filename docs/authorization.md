@@ -179,6 +179,9 @@ Additional dev-release specific security considerations are placed in the
 
 ### persist-credentials: false
 
+Checkout leaves no token in git config, available to later steps. The action needs none:
+it reads branches and tags with the job token `github.token`, and gets a token to push in inputs (incl. private repos)
+
 ```yaml
 jobs:
   Release:
