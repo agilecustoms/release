@@ -229,7 +229,7 @@ runs:
     - name: Release generation
       id: release_gen
       if: inputs.dev-release != 'true'
-      uses: agilecustoms/release-gen@v5.0.14
+      uses: agilecustoms/release-gen@v5.0.16
       env: # job token (read is enough) for git ls-remote in a private repo, even if checkout didn't persist credentials
         GITHUB_TOKEN: ${{ github.token }}
       with:
@@ -365,7 +365,7 @@ runs:
 
     - name: Publish to S3
       if: steps.init.outputs.aws_s3
-      uses: agilecustoms/publish-s3@v2.2.18
+      uses: agilecustoms/publish-s3@v2.2.19
       with:
         access-key-id: ${{ steps.login-aws.outputs.aws-access-key-id }}
         aws-region: ${{ inputs.aws-region }}

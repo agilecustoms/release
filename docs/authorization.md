@@ -112,7 +112,7 @@ Now you need an IAM role that can be assumed from GitHub Action
 Legacy approach (not supported): have a service account (user)
 with long-lived `ACCESS_KEY_ID`/`SECRET_ACCESS_KEY` stored in GitHub secrets
 
-Modern approach: use [OpenID Connect][openid-connect](OIDC) between GitHub and AWS,
+Modern approach: use [OpenID Connect][openid-connect] (OIDC) between GitHub and AWS,
 so that GitHub workflows can assume an IAM role in an AWS account.
 Note that trust policy should use `sub` condition with `environment` (not `ref`).
 Here is a [complete example using Terraform][ci-publisher-role]
