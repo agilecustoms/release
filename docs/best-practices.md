@@ -95,7 +95,7 @@ jobs:
   Release:
     needs: Build
     runs-on: ubuntu-latest
-    environment: release # holds the `GH_TOKEN` secret, available only for `main` branch
+    environment: release # holds the `RELEASE_APP_PRIVATE_KEY` secret, available only for `main` branch
     permissions:
       contents: read # required for checkout
       id-token: write # not always required, only if at some step you authenticate in AWS / Google Cloud via OIDC
@@ -110,9 +110,9 @@ jobs:
 
       - name: Release
         uses: agilecustoms/release@v6
-        with: # parameters specific to artifact type(s) being released 
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }} # required to push commit and tags
+        with: # parameters specific to artifact type(s) being released
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }} # GitHub App to push commit and tags
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 ## Company-specific gha-release wrapper

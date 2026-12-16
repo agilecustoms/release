@@ -145,8 +145,8 @@ jobs:
 
       - name: Release
         uses: mycompany/gha-release@main
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        with:
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 When developer merges a PR, the Release workflow is triggered:

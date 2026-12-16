@@ -1,7 +1,7 @@
 # publish in Google Artifact Registry
 
 _Note: examples use shared patterns covered in [Best practices](../best-practices.md)
-and [Authorization and security](../authorization.md) ("release" GitHub environment holds `GH_TOKEN` secret)_
+and [Authorization and security](../authorization.md) ("release" GitHub environment holds `RELEASE_APP_PRIVATE_KEY` secret)_
 
 - [Docker image for Cloud Run](#docker-image-for-cloud-run)
 - [Authorization: Workload Identity Federation](#authorization-workload-identity-federation)
@@ -63,8 +63,8 @@ jobs:
           gcp-region: us-east1
           gcp-service-account: ci-publisher
           gcp-workload-identity-provider: projects/123456789012/locations/global/workloadIdentityPools/github/providers/github
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 Local image name must be equal to the repo name (`my-service` for repo `my-company/my-service`),

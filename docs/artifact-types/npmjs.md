@@ -60,8 +60,8 @@ jobs:
         with:
           npm-publish: true
           pre-publish-script: sed -i -E "s/(envctl-cache-key-)[^\n]+/\1$version/" "action.yml"
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }} # to push changes in GH repo
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 When a developer merges a PR, the Release workflow is triggered:

@@ -49,5 +49,5 @@ jobs:
         with:
           npm-publish: true
           pre-publish-script: sed -i -E "s/(envctl-cache-key-)[^\n]+/\1$version/" "action.yml"
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
