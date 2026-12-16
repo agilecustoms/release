@@ -1,5 +1,21 @@
 # Changelog
 
+## [6.3.0](https://github.com/agilecustoms/release/compare/v6.2.1...v6.3.0) (2026-12-16)
+
+### Documentation
+
+* GitHub App setup, step by step ([176f96e](https://github.com/agilecustoms/release/commit/176f96e14bf8bc959fe4465cf8e915307c45336f))
+
+### Features
+
+* GitHub App and github-token inputs to push, env GH_TOKEN deprecated ([b9ada0c](https://github.com/agilecustoms/release/commit/b9ada0cc4ee5c8d2bad117c2d918113c6a051ded))
+
+### Miscellaneous
+
+* bump release-gen to v5.0.16 and publish-s3 to v2.2.19, fix OIDC link in authorization docs ([4cf69e6](https://github.com/agilecustoms/release/commit/4cf69e68f5206b6e832d89651786a18bc1408af5))
+* release-gen reads private repo with job token, checkout may skip persisting credentials ([1650eac](https://github.com/agilecustoms/release/commit/1650eac6aa1c5f9a1771c6b92b452c91010fd8d9))
+
+
 ## [6.2.1](https://github.com/agilecustoms/release/compare/v6.2.0...v6.2.1) (2026-12-15)
 
 ### Dependencies update
