@@ -714,5 +714,6 @@ jobs:
       # released with the previous published version, not with the code being tested
       - name: Release
         uses: agilecustoms/release@v6
-        env:
-          GH_TOKEN: ${{ secrets.GH_PUBLIC_RELEASES_TOKEN }}
+        with:
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
