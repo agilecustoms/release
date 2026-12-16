@@ -67,6 +67,8 @@ A GitHub App is an org-owned identity instead:
 2. add the App as bypass actor in the branch and tag rulesets (instead of the role of the PAT owner)
 3. put the App's client ID in an org variable and its private key in the `release` environment secret
 
+Step-by-step: [GitHub App setup](./github-app.md)
+
 ```yaml
       - name: Release
         uses: agilecustoms/release@v6

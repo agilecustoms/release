@@ -210,6 +210,7 @@ The action comes with an **ecosystem**:
 - documentation and examples for all supported [artifact types][artifact-types]
 - [Authorization and Security][authorization] — how to make releases secure, including self-service
   (dev-releases)
+- [GitHub App setup](./docs/github-app.md) — release with a GitHub App instead of a PAT, step by step
 - Release workflow [best practices](./docs/best-practices.md)
 - Articles: 🧩 [Software distribution in
   AWS](https://www.linkedin.com/pulse/software-distribution-aws-alexey-chekulaev-ubl0e),
