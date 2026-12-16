@@ -84,7 +84,7 @@ from three specific workflows:
 - `release-manual.yml` — manual release with [explicit version][version-generation-explicit-version].
 
 Note that `environment` is passed as input. `release-main.yml` and `release-manual.yml` use `environment: release`
-meaning take `GH_TOKEN` secret from `release` environment, while `release-dev.yml` doesn't pass any environment
+meaning take `RELEASE_APP_PRIVATE_KEY` secret from `release` environment, while `release-dev.yml` doesn't pass any environment
 because dev-release doesn't push any changes/tags to remote repository. If you attempt to pass `environment: release`
 in `release-dev.yml` workflow and run it from a feature branch — GitHub will show an error
 
@@ -110,7 +110,7 @@ to set ECR image URL
 
 This example showcases how to use [explicit version][version-generation-explicit-version].
 Same as for normal release — you run `agilecustoms/release` action with input `version` on protected branch
-and use GitHub environment `release` to access `GH_TOKEN` secret.
+and use GitHub environment `release` to access `RELEASE_APP_PRIVATE_KEY` secret.
 In this mode the configuration in `.releaserc.json` is ignored,
 so if you need to configure a [release channel](../features/floating-tags.md#release-channel-configuration)
 — use `release-channel` input instead

@@ -38,5 +38,5 @@ jobs:
           aws-region: us-east-1
           aws-role: 'ci/publisher'
           aws-s3-bucket: 'mycompany-dist'
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -53,7 +53,7 @@ on:
 jobs:
   Release:
     runs-on: ubuntu-latest
-    environment: release # has secret GH_TOKEN - a PAT with permission to bypass branch protection rule
+    environment: release # has secret RELEASE_APP_PRIVATE_KEY - GitHub App that bypasses branch protection rule
     permissions:
       contents: read     # to checkout the code
       id-token: write    # to assume AWS role via OIDC
@@ -67,8 +67,8 @@ jobs:
           aws-region: us-east-1
           aws-role: 'ci/publisher'
           aws-s3-bucket: 'mycompany-dist'
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
 Assume:
@@ -79,8 +79,9 @@ Assume:
 - you have repo `mycompany/myapp`
 - current release branch `main` has a protection rule so all changes must be done via PR
 - you have a GH environment `release` associated with branch `main`
-- There is a PAT (Personal Access Token) with permission to bypass the branch protection rule.
-  This PAT is stored as environment secret `GH_TOKEN`
+- there is a GitHub App allowed to bypass the branch protection rule ([setup](./docs/github-app.md)):
+  its client ID is in GH org variable `RELEASE_APP_CLIENT_ID`, its private key in environment secret
+  `RELEASE_APP_PRIVATE_KEY` (a PAT works too, see [authorization][authorization])
 - the latest tag is `v1.2.3`
 
 Scenario:
