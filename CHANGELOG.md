@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.3.1](https://github.com/agilecustoms/release/compare/v6.3.0...v6.3.1) (2026-12-16)
+
+### Dependencies update
+
+* release with GitHub App instead of PAT GH_PUBLIC_RELEASES_TOKEN ([bc5a6ba](https://github.com/agilecustoms/release/commit/bc5a6ba339249614ad3c32ea0ef917e4b8a6b055))
+
+### Documentation
+
+* examples release with GitHub App instead of env GH_TOKEN ([589387b](https://github.com/agilecustoms/release/commit/589387bdca40a9b2a821ae3f6001bda972c9a9f1))
+
+
 ## [6.3.0](https://github.com/agilecustoms/release/compare/v6.2.1...v6.3.0) (2026-12-16)
 
 ### Documentation
