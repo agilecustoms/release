@@ -56,7 +56,7 @@ This can be helpful in the following cases:
 
 ⚠️ Notes:
 - "explicit version" takes a release channel from `release-channel` input parameter
-("conventional commits" and "version bump" take it from `.releaserc.json` file)
+("conventional commits" and "version bump" take it from `.release.yml` file)
 - it is possible to do prerelease and maintenance releases in "explicit version",
 but `agilecustoms/release` action does not provide any assistance/guardrails
 - a version with a prerelease suffix (`2.0.0-beta.1`) gets no floating versions, only the channel tag

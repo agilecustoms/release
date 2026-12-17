@@ -33,8 +33,7 @@ Potential future features (not prioritized):
   - ability to customize the commit message, see [semantic-release/git](https://github.com/semantic-release/git)
   - GPG signing
 - features from downstream/related actions
-  - semantic-release: `working_directory`, `repository_url` and `dry-run` mode like in
-    [semantic-release-action][semantic-release-action]
+  - `working_directory` like in [semantic-release-action][semantic-release-action]
   - more outputs like in [semantic-release-action][semantic-release-action-outputs]
   - `actions/setup-java` has lots of [extra inputs](https://github.com/actions/setup-java#usage)
   - `aws-actions/configure-aws-credentials` has lots of [extra inputs][extra-inputs]

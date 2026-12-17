@@ -49,26 +49,14 @@ Rules:
 For all configuration options, see [configuration](../configuration.md)
 
 There are three [version generation](./version-generation.md) modes.
-Modes "conventional commits" and "version bump" take configuration from file `.releaserc.json`.
+Modes "conventional commits" and "version bump" take configuration from file `.release.yml`.
 You can configure a release channel there as `channel` property in `branches` section.
 For version generation mode "explicit version" use GH action input `release-channel`
 
-Example of `.releaserc.json` for a table above:
-```json
-{
-  "branches": [
-    {
-      "name": "1.1.x",
-      "channel": "legacy"
-    },
-    {
-      "name": "1.x.x",
-      "channel": "support"
-    },
-    {
-      "name": "main",
-      "channel": "release"
-    }
-  ]
-}
+Example of `.release.yml` for a table above:
+```yaml
+branches:
+  - { name: 1.1.x, channel: legacy }
+  - { name: 1.x.x, channel: support }
+  - { name: main, channel: release }
 ```

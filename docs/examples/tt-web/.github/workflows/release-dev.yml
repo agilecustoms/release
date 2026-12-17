@@ -34,4 +34,4 @@ jobs:
           dev-release: true
 
       - name: Summary
-        run: echo "### Uploaded '$GITHUB_REF_NAME' to S3 :white_check_mark:" >> $GITHUB_STEP_SUMMARY
+        run: echo "### Uploaded '$GITHUB_REF_NAME' to S3 :white_check_mark:" >> "$GITHUB_STEP_SUMMARY"

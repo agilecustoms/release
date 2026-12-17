@@ -20,11 +20,6 @@ Changes are developed in branch `next` and tested in real projects before they a
    Wait for the `Release` job on `main`
 5. recreate `next` from `main` (GitHub deletes it on merge) and push it
 
-## semantic-release notes
-
-If you need some specific `semantic-release` plugin supported, please start a discussion first,
-do not create an issue/PR
-
 ## Other cloud providers
 
 Please do not add other cloud providers directly in this action.

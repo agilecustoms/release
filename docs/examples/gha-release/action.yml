@@ -5,6 +5,12 @@ inputs:
     required: false
   aws-ecr:
     required: false
+  config:
+    required: false
+    default: |
+      types:
+        perf: false
+        deps: { release: patch, section: Dependencies }
   dev-branch-prefix:
     required: false
     default: 'feature/'
@@ -21,48 +27,6 @@ inputs:
   release-gh:
     required: false
     default: 'true'
-  release-plugins:
-    required: false
-    default: |
-      [
-        [
-          "@semantic-release/commit-analyzer",
-          {
-            "preset": "conventionalcommits",
-            "releaseRules": [
-              { "type": "perf", "release": false },
-              { "type": "docs", "release": "patch" },
-              { "type": "misc", "release": "patch" }
-            ]
-          }
-        ],
-        [
-          "@semantic-release/release-notes-generator",
-          {
-            "preset": "conventionalcommits",
-            "presetConfig": {
-              "types": [
-                {
-                  "type": "feat",
-                  "section": "Features"
-                },
-                {
-                  "type": "fix",
-                  "section": "Bug Fixes"
-                },
-                {
-                  "type": "docs",
-                  "section": "Documentation"
-                },
-                {
-                  "type": "misc",
-                  "section": "Miscellaneous"
-                }
-              ]
-            }
-          }
-        ]
-      ]
   summary:
     required: false
     default: '### Released ${version} :pushpin:'
@@ -89,6 +53,7 @@ runs:
         aws-s3-bucket: mycompany-dist
         # pass through inputs
         aws-codeartifact-maven: ${{ inputs.aws-codeartifact-maven }}
+        config: ${{ inputs.config }}
         aws-ecr: ${{ inputs.aws-ecr }}
         dev-branch-prefix: ${{ inputs.dev-branch-prefix }}
         dev-release: ${{ inputs.dev-release }}
@@ -96,7 +61,6 @@ runs:
         pre-publish-script: ${{ inputs.pre-publish-script }}
         release-channel: ${{ inputs.release-channel }}
         release-gh: ${{ inputs.release-gh }}
-        release-plugins: ${{ inputs.release-plugins }}
         summary: ${{ inputs.summary }}
         tag-format: ${{ inputs.tag-format }}
         version: ${{ inputs.version }}

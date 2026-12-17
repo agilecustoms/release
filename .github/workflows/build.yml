@@ -193,7 +193,7 @@ jobs:
   # Real release (version generation, changelog, manifest update, commit, tags, push) into a local sandbox repo:
   # - the action is checked out into 'action/', workspace root becomes the sandbox repo
   #   (release-gen writes CHANGELOG.md relative to workspace root)
-  # - sandbox branch has the same name as the current branch, because semantic-release takes the branch from GITHUB_REF
+  # - sandbox branch has the same name as the current branch, because release-gen takes the branch from GITHUB_REF
   # - no GH_TOKEN and release-gh: false, so 'git push' goes to the sandbox 'origin'
   E2E-Versioning:
     runs-on: ubuntu-latest
@@ -443,7 +443,7 @@ jobs:
 
   # Prerelease branch: version gets a prerelease suffix (v1.0.0-alpha.1),
   # and the channel is saved in git notes, so the next prerelease continues the sequence (alpha.2, alpha.3)
-  # - semantic-release requires at least one regular release branch, so the sandbox also has 'e2e-main' branch
+  # - release-gen requires at least one regular release branch, so the sandbox also has 'e2e-main' branch
   E2E-Prerelease:
     runs-on: ubuntu-latest
     env:
