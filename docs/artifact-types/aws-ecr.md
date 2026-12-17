@@ -111,7 +111,7 @@ to set ECR image URL
 This example showcases how to use [explicit version][version-generation-explicit-version].
 Same as for normal release — you run `agilecustoms/release` action with input `version` on protected branch
 and use GitHub environment `release` to access `RELEASE_APP_PRIVATE_KEY` secret.
-In this mode the configuration in `.releaserc.json` is ignored,
+In this mode the configuration in `.release.yml` is ignored,
 so if you need to configure a [release channel](../features/floating-tags.md#release-channel-configuration)
 — use `release-channel` input instead
 

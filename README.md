@@ -117,6 +117,7 @@ _There are no required inputs. The action only controls that the combination of 
 | aws-s3-dir                     |                   | S3 bucket directory to upload artifacts to, see details        |
 | changelog-file                 | CHANGELOG.md      | Changelog file path, empty string disables the changelog       |
 | changelog-title                | # Changelog       | Title of the changelog file (its first line)                   |
+| config                         |                   | Release configuration as YAML, see details                     |
 | dev-branch-prefix              | feature/          | Required branch prefix for dev-releases, see details           |
 | dev-release                    | false             | Temporary named release for dev testing, see details           |
 | floating-tags                  | true              | Release `1.2.4` also releases `1.2`, `1` and `latest`          |
@@ -135,10 +136,8 @@ _There are no required inputs. The action only controls that the combination of 
 | npm-visibility                 | public            | With `npm-publish`: `public` or `private` (not tested yet)     |
 | pre-publish-script             |                   | Script to update version in custom files, see details          |
 | python-version                 | 3.13              | Python version. Not in use right now                           |
-| release-branches               | (see description) | semantic-release branches, see details                         |
 | release-channel                |                   | Channel when `version` is set explicitly, see details          |
 | release-gh                     | true              | If true, create a GitHub release                               |
-| release-plugins                | (see description) | semantic-release plugins, [details](./docs/configuration.md)   |
 | summary                        | (see description) | Text to print in step summary, see details                     |
 | tag-format                     | v${version}       | Git tag format, see details                                    |
 | update-version-in-manifest     | true              | Update version in pom.xml, package.json, pyproject.toml        |
@@ -166,11 +165,9 @@ Details:
   In this script you can use variables `$version` (e.g. `1.2.3`) and `$git_tag` (e.g. `v1.2.3`).
   Script changes in tracked files go into the release commit; to include a new file, `git add` it in the script.
   See example in [npmjs][npmjs]
-- `release-branches`: Semantic-release
-  [branches](https://semantic-release.gitbook.io/semantic-release/usage/configuration#branches),
-  mainly used to support [maintenance releases][maintenance-releases] and
-  [prereleases][prereleases]
-- `release-channel`: Repeat `.releaserc.json` `channel` behavior when `version` is set explicitly.
+- `config`: release branches, commit types, tag format, changelog as YAML, same schema as file `.release.yml`
+  in the repository. Meant for a company wrapper action, see [configuration](./docs/configuration.md)
+- `release-channel`: Repeat `.release.yml` `channel` behavior when `version` is set explicitly.
   See [floating-tags][floating-tags] for details
 - `summary`: Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`.
   Set to an empty string to omit summary generation
@@ -231,7 +228,8 @@ This project is released under the [MIT License](./LICENSE)
 ## Acknowledgements
 
 - https://github.com/semantic-release/semantic-release — NPM library to generate the next version and release notes.
-  Used as essential part of `agilecustoms/release` action
+  Essential part of `agilecustoms/release` v1-v5, since v6 [release-gen](https://github.com/agilecustoms/release-gen)
+  computes the version and notes the same way with its own code
 - https://github.com/cycjimmy/semantic-release-action — GH action wrapper for `semantic-release` library.
   Used as a reference on how to write my own GH action-adapter for semantic-release
 - https://github.com/anothrNick/github-tag-action —

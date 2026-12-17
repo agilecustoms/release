@@ -50,4 +50,6 @@ At some point I thought about using `conventional-changelog` directly,
 but then I realized that `conventional-changlog` itself is a "Lego" - you need at least next 4 libraries:
 conventional-changelog-conventionalcommits, conventional-commits-parser, conventional-changelog-filter,
 conventional-changelog-writer.
-So `semantic-release` does some heavy lifting to put them together
+So `semantic-release` does some heavy lifting to put them together.
+Since v6 the version and release notes are computed by own code in `release-gen`
+(same rules as semantic-release with the `conventionalcommits` preset, no runtime dependency on it)

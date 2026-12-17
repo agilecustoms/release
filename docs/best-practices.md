@@ -126,9 +126,9 @@ see comment `# pass through inputs`.
 For pass-through inputs you can use either same defaults as in `agilecustoms/release`
 (like `floating-tags` default is true) and for others you may want to set your own defaults (like `summary`).
 
-Especially useful to provide default value for input `release-plugins`.
+Especially useful to provide default value for input `config` (release branches, commit types).
 This is the recommended way to have shared release configuration among multiple repos.
-Alternative is to have `.releaserc.json` file in each repo, but then you need to maintain it in multiple places.
+Alternative is to have `.release.yml` file in each repo, but then you need to maintain it in multiple places.
 See [configuration](./configuration.md) for more details on configuration options.
 
 Security note. In "dev-release" mode the `aws-role` is set to `ci/publisher-dev` which has limited permissions,

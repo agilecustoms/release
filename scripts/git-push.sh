@@ -30,6 +30,7 @@ done
 # leading '+' forces update of individual ref - needed for floating tags (v1.2, v1, channel) that move on each release
 refs=$(echo "$GIT_TAGS" | sed 's/[^ ][^ ]*/+refs\/tags\/&/g')
 
+# the notes ref keeps the semantic-release name: prerelease channels of existing repos are stored there
 if [ -z "$VERSION" ] && [ "$PRERELEASE" = "true" ]; then
   git notes --ref semantic-release add -f -m "{\"channels\":[\"$CHANNEL\"]}"
   refs="$refs +refs/notes/semantic-release"
@@ -41,7 +42,7 @@ fi
 #  (checkout@v >= 6) credentials in a separate file under $RUNNER_TEMP
 # Option 2. use an explicit token (GitHub App token or PAT) passed as env variable 'GH_TOKEN'
 #  => need to apply it to make 'git push' work, but first need to undo checkout@v5/6 configs as they might "win"
-# Note: release-gen action (semantic-release under the hood) also calls some git commands,
+# Note: release-gen action also calls some git commands,
 #  So this Git authorization patch must be either AFTER release-gen step, or retest release-gen if place BEFORE it
 if [ -n "${GH_TOKEN:-}" ]; then
   # checkout@v6: remove includeIf sections (credentials stored in $RUNNER_TEMP file)

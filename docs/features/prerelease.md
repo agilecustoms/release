@@ -20,13 +20,15 @@ on:
       - next
 ```
 
-**Configuration**. Configure the branch as prerelease:
-set branch property `prerelease` in `.releaserc.json` file (recommended) or via `release-branches` input
+**Configuration**. The default `branches` already have `next` as a `beta` prerelease branch,
+see [configuration](../configuration.md). For another name or suffix, set branch property `prerelease`
+in `.release.yml` file (or in the `config` input of your wrapper action).
 This property can be `true` or a string like `alpha`, `beta`, `rc` etc.
 - `prerelease: true` means "use branch name as version suffix", ex: `next` branch → `2.0.0-next.1`
 - `prerelease: <suffix>` means "use <suffix> as version suffix", ex: `prerelease: "alpha"` → `2.0.0-alpha.1`
 
-Additionally, you can use property `channel` for [floating tags][floating-tags]
+Additionally, you can use property `channel` for [floating tags][floating-tags],
+by default it is the prerelease suffix
 
 **First commit** is very important — it defines a version you intend to release at the end.
 Most of the time prerelease is used to start work on a new major version,
@@ -68,19 +70,12 @@ Do not use squash because you will lose all conventional commits in the prerelea
 
 ## Big example
 
-Given branch `main` with current version 2.4.0. Create branch `next` with following `.releaserc.json`:
+Given branch `main` with current version 2.4.0. Create branch `next` with following `.release.yml`:
 
-```json
-{
-  "branches": [
-    "main",
-    {
-      "name": "next",
-      "prerelease": "alpha",
-      "channel": "demo"
-    }
-  ]
-}
+```yaml
+branches:
+  - main
+  - { name: next, prerelease: alpha, channel: demo }
 ```
 
 In the table below each row represents a commit in the `next` branch
@@ -103,7 +98,4 @@ Rules:
   (tag already exists)
 - explicit `channel` gives a floating tag
 
-Read more about prerelease branches in [semantic-release documentation][sr-docs]
-
 [floating-tags]: ./floating-tags.md
-[sr-docs]: https://semantic-release.gitbook.io/semantic-release/usage/workflow-configuration#pre-release-branches

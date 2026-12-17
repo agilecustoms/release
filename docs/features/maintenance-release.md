@@ -9,7 +9,7 @@ Maintenance release is a release from a branch with a version range.
 A range can be reflected in branch name like `N.x.x` or `N.N.x` (where `N` is a number)
 OR branch may have an arbitrary name but assigned `range` (see examples below).
 In both cases, the maintenance branch needs to be explicitly configured.
-Configuration can be provided in `.releaserc.json` file (preferred) or via `release-branches` input
+Configure it in the `branches` key of `.release.yml` (or the `config` input), see [configuration](../configuration.md)
 
 Additionally, make sure your release workflow (e.g. `.github/workflows/release.yaml`)
 is triggered on this maintenance branch (use `1.x.x` for example):
@@ -26,31 +26,22 @@ on:
 Imagine current development in `main` branch and previous version in `1.x.x` branch,
 and you use [conventional commits](./conventional-commits.md) or [version bump][version-generation-version-bump]
 
-You need to place a file `.releaserc.json` in the repo root with the following content:
-```json
-{
-  "branches": [
-    "main",
-    "1.x.x"
-  ]
-}
+You need to place a file `.release.yml` in the repo root with the following content:
+```yaml
+branches:
+  - main
+  - 1.x.x
 ```
 
 This will allow to release versions in range `1.0.0 <= .. < 2.0.0` from `1.x.x` branch
 
 ## Example 2. Branch with assigned range
 
-For **non-standard** maintenance branch name, like `support`, you need following `.releaserc.json`:
-```json
-{
-  "branches": [
-    "main",
-    {
-      "name": "support",
-      "range": "1.x.x"
-    }
-  ]
-}
+For **non-standard** maintenance branch name, like `support`, you need following `.release.yml`:
+```yaml
+branches:
+  - main
+  - { name: support, range: 1.x.x }
 ```
 
 ## Example 3. Release channels
@@ -58,21 +49,12 @@ For **non-standard** maintenance branch name, like `support`, you need following
 In this example we have "patch" maintenance branch `1.5.x` with versions in range `1.5.0 <= .. < 1.6.0`.
 And it has a release channel `legacy`, so that git tag `legacy` moves on every release.
 See [floating tags][floating-tags] for details
-```json
-{
-  "branches": [
-    "main",
-    {
-      "name": "1.5.x",
-      "channel": "legacy"
-    }
-  ]
-}
+```yaml
+branches:
+  - main
+  - { name: 1.5.x, channel: legacy }
 ```
 
-Read more about maintenance branches in [semantic-release documentation][sr-docs]
-
 [floating-tags]: ./floating-tags.md
-[sr-docs]: https://semantic-release.gitbook.io/semantic-release/usage/workflow-configuration#maintenance-branches
 [version-generation]: ./version-generation.md
 [version-generation-version-bump]: ./version-generation.md#version-bump
