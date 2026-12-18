@@ -22,13 +22,13 @@ A prefix may carry a scope: `fix(parser): ...` is shown as **parser:** in its se
 | `fix:`                                          | patch             | Bug Fixes                            | Bug fix                                        |
 | `perf:`                                         | patch             | Performance                          | Performance improvement                        |
 | `revert:`                                       | patch             | Reverts                              | Revert of a commit                             |
-| `build:`                                        | patch             | Dependencies update                  | Dependencies, build tooling                    |
+| `build:`                                        | patch             | Build System                         | Build tooling, dependencies (`build(deps):`)   |
 | `docs:`                                         | patch             | Documentation                        | Documentation                                  |
 | `misc:`                                         | patch             | Miscellaneous                        | Anything else: refactoring, small improvements |
 | `chore:`, `refactor:`, `test:`, `ci:`, `style:` | patch             | Miscellaneous                        | Standard types, same as `misc:`                |
 | _no prefix_                                     | _no version bump_ | _not in GH release / CHANGELOG.md_   | Discouraged, but allowed                       |
 
-This is a default (out of the box) behavior, see [built-in types][built-in-types]. You can configure:
+This is a default (out of the box) behavior, see [built-in defaults][built-in-defaults]. You can configure:
 - additional prefixes (such as `deps:`)
 - mute default ones (for example, do not use `perf:` prefix)
 - map prefixes to different version bumps (for example, make `docs:` not bump a version)
@@ -43,8 +43,8 @@ Let's consider an example with custom commit types and sections in Release notes
 ```yaml
 types:
   perf: false
-  docs: { release: false, section: Documentation }
-  fix: { release: patch, section: Fixes }
+  docs: { release: false }
+  fix: { section: Fixes }
   deps: { release: patch, section: Dependencies }
 ```
 In this example:
@@ -71,5 +71,5 @@ put the same YAML into the `config` input of your own composite GH action — a 
 and use *your GH Action* in all projects, see [example](../examples/gha-release/action.yml).
 A repository that needs a difference adds a `.release.yml` with just that difference
 
-[built-in-types]: ../configuration.md#built-in-types
+[built-in-defaults]: ../configuration.md#built-in-defaults
 [configuration]: ../configuration.md
