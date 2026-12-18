@@ -1,5 +1,27 @@
 # Changelog
 
+## [6.4.0-beta.1](https://github.com/agilecustoms/release/compare/v6.3.2...v6.4.0-beta.1) (2026-12-18)
+
+### Dependencies update
+
+* Release job runs on next too, beta prereleases with the channel tag beta ([4e04fdb](https://github.com/agilecustoms/release/commit/4e04fdb9e00180427546bc1a811a681c52565631))
+
+### Documentation
+
+* .release.yml configuration format replaces .releaserc.json and semantic-release inputs ([d15ebcb](https://github.com/agilecustoms/release/commit/d15ebcb83f1b00036932ddcb1c8b6ce740227d2f))
+* built-in defaults as .release.yml, types merged per field, build section is Build System, which type to use ([721e102](https://github.com/agilecustoms/release/commit/721e1024ec750fc9a8f8499338a4980a82304580))
+* deprecated inputs, prerelease channel defaults to the branch name, maintenance branches by name ([0b22568](https://github.com/agilecustoms/release/commit/0b22568879b4d3012e0e21a9d586527751ea864d))
+* explicit prerelease version gets only the channel tag, no floating versions ([1454ad4](https://github.com/agilecustoms/release/commit/1454ad41b646c7a1586746f80bbe6268f2d33c66))
+
+### Features
+
+* config and dry-run inputs, .release.yml configuration, six inputs deprecated ([a45c3ad](https://github.com/agilecustoms/release/commit/a45c3ada9210e87ad0d0c5cccac1bc3576025000))
+
+### Miscellaneous
+
+* use release-gen beta channel on the next branch to test release-gen v6 (own implementation, no semantic-release) ([e1a25ec](https://github.com/agilecustoms/release/commit/e1a25ecbaf9d8603524a7a65589e5c5e62c46d9a))
+
+
 ## [6.3.2](https://github.com/agilecustoms/release/compare/v6.3.1...v6.3.2) (2026-12-16)
 
 ### Bug Fixes
