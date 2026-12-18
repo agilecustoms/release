@@ -12,7 +12,8 @@ Everything else that `agilecustoms/release` takes as an input (AWS account, arti
 is not part of the schema: it describes how to publish, not how to version
 
 The built-in defaults cover a repository that uses [conventional commits][conventional-commits] with the
-[built-in types](#built-in-types) and has at most a `next` prerelease branch: such a repository needs no configuration
+[built-in types](#built-in-types), releases from `main`, `next` (beta prerelease) and `N.x.x` maintenance branches:
+such a repository needs no configuration
 
 ## Example
 
@@ -39,7 +40,7 @@ The schema is published by [release-gen][release-gen-schema], the action that im
 
 | key             | default                             | purpose                                                |
 |-----------------|-------------------------------------|--------------------------------------------------------|
-| `branches`      | `main`, `next` as `beta` prerelease | release branches, see [prereleases][prereleases]       |
+| `branches`      | `N.x.x`, `main`, `next` as `beta`   | release branches, see [prereleases][prereleases]       |
 | `types`         | [built-in types](#built-in-types)   | commit type -> version bump and release notes section  |
 | `rules`         | none                                | version bump by scope (and type), for the rare case    |
 | `breaking`      | `major`                             | bump of a breaking change: `major`, `minor` or `patch` |
@@ -61,7 +62,7 @@ A list of branch names or objects, same shape as semantic-release `branches`:
 | `range`      | version range of a maintenance branch with an arbitrary name, ex: `1.x.x`                   |
 
 A branch named `N.x.x` or `N.N.x` is a maintenance branch w/o `range`.
-The channel of a prerelease branch defaults to its prerelease suffix (`beta` above): one floating tag per channel.
+The channel of a branch defaults to its name, except the first release branch (`main`) whose channel is `latest`.
 Details and examples: [maintenance releases][maintenance-releases], [prereleases][prereleases],
 [floating tags][floating-tags]
 

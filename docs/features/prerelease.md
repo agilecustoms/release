@@ -27,8 +27,7 @@ This property can be `true` or a string like `alpha`, `beta`, `rc` etc.
 - `prerelease: true` means "use branch name as version suffix", ex: `next` branch → `2.0.0-next.1`
 - `prerelease: <suffix>` means "use <suffix> as version suffix", ex: `prerelease: "alpha"` → `2.0.0-alpha.1`
 
-Additionally, you can use property `channel` for [floating tags][floating-tags],
-by default it is the prerelease suffix
+Additionally, you can use property `channel` for [floating tags][floating-tags]
 
 **First commit** is very important — it defines a version you intend to release at the end.
 Most of the time prerelease is used to start work on a new major version,
