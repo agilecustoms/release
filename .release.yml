@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/agilecustoms/release-gen/main/release.schema.json
+branches:
+  - main
+  - { name: next, prerelease: beta, channel: beta }
