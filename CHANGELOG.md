@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.0-beta.2](https://github.com/agilecustoms/release/compare/v6.4.0-beta.1...v6.4.0-beta.2) (2026-12-18)
+
+### Build System
+
+* .release.yml replaces .releaserc.json, release@beta ([18c7158](https://github.com/agilecustoms/release/commit/18c7158baff5e6186103a7cf4d0b5e83c3b5da90))
+
+
 ## [6.4.0-beta.1](https://github.com/agilecustoms/release/compare/v6.3.2...v6.4.0-beta.1) (2026-12-18)
 
 ### Dependencies update
