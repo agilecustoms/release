@@ -325,6 +325,35 @@ jobs:
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.2)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH")" ]]
           git diff --quiet # package.json is not updated
 
+      # .release.yml of the repository: docs releases a minor here; dry-run computes the version and publishes nothing
+      - name: Test 5. Setup docs commit and .release.yml
+        run: |
+          printf 'types:\n  docs: { release: minor }\n' > .release.yml
+          echo 'docs' > README.md
+          git add .release.yml README.md
+          git commit -q -m "docs: readme"
+          git push -q origin "$BRANCH"
+
+      - name: Test 5. Should compute the version from .release.yml and push nothing if dry-run is true
+        id: test5
+        uses: ./action
+        with:
+          dry-run: true
+          release-branches: '["${{ github.ref_name }}"]'
+          # GH_TOKEN is not needed even though release-gh is true (default)
+
+      - name: Test 5. Verify version, git tag and nothing is pushed or changed
+        env:
+          VERSION: ${{ steps.test5.outputs.version }}
+          GIT_TAG: ${{ steps.test5.outputs.git-tag }}
+        run: |
+          set -x
+          [[ "$VERSION" == "1.1.0" ]]
+          [[ "$GIT_TAG" == "v1.1.0" ]]
+          [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "latest v1 v1.0 v1.0.0 v1.0.1 v1.0.2" ]]
+          [[ "$(git -C "$ORIGIN" rev-parse v1.0.2)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH~1")" ]]
+          git diff --quiet # package.json and CHANGELOG.md are not updated
+
 
   # Same as 'E2E-Versioning', but with all manifest files (package.json, pom.xml, pyproject.toml, uv.lock):
   # tag-format (e.g. 'v' in 'v1.0.0') applies only to git tags, manifests get a bare version '1.0.0'
