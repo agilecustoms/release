@@ -11,8 +11,8 @@ Decisions that change from run to run stay inputs only: `version`, `version-bump
 Everything else that `agilecustoms/release` takes as an input (AWS account, artifact types, Java version...)
 is not part of the schema: it describes how to publish, not how to version
 
-The built-in defaults cover a repository that uses [conventional commits][conventional-commits] with the
-[built-in defaults](#built-in-defaults), releases from `main`, `next` (beta prerelease) and `N.x.x` maintenance branches:
+The [built-in defaults](#built-in-defaults) cover a repository that uses [conventional commits][conventional-commits]
+with the built-in types, releases from `main`, `next` (beta prerelease) and `N.x.x` maintenance branches:
 such a repository needs no configuration
 
 ## Example

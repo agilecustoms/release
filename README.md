@@ -120,6 +120,7 @@ _There are no required inputs. The action only controls that the combination of 
 | config                         |                   | Release configuration as YAML, see details                     |
 | dev-branch-prefix              | feature/          | Required branch prefix for dev-releases, see details           |
 | dev-release                    | false             | Temporary named release for dev testing, see details           |
+| dry-run                        | false             | Print the next version and notes, publish nothing, see details |
 | floating-tags                  | true              | Deprecated: release `1.2.4` also as `1.2`, `1`, `latest`       |
 | gcp-artifact-repository        |                   | Artifact Registry repo to push docker image to, e.g. `my-repo` |
 | gcp-project                    |                   | Google Cloud project to publish artifacts to                   |
@@ -174,6 +175,8 @@ Details:
   See example in [npmjs][npmjs]
 - `config`: release branches, commit types, tag format, changelog as YAML, same schema as file `.release.yml`
   in the repository. Meant for a company wrapper action, see [configuration](./docs/configuration.md)
+- `dry-run`: the next version and the release notes are printed, and nothing is published, committed or tagged.
+  Use it in a PR workflow to check a change of `.release.yml`, see [configuration](./docs/configuration.md)
 - `release-channel`: Repeat `.release.yml` `channel` behavior when `version` is set explicitly.
   See [floating-tags][floating-tags] for details
 - `summary`: Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`.
