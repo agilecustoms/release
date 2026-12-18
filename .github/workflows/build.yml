@@ -8,7 +8,7 @@ on:
 # job token is read-only and checkout doesn't persist credentials. No secrets are used in tests, so they also run in forks
 # - 'Input-Validation' tests must fail on input validation, before anything is released
 # - 'E2E-*' tests release into a local sandbox repo (origin is a local bare repo), never to GitHub
-# Only 'Release' job (main branch, after all tests pass) uses a secret: PAT to push the release commit and tags
+# Only 'Release' job (main and next branches, after all tests pass) uses a secret: PAT to push the release commit and tags
 permissions:
   contents: read
 
@@ -730,7 +730,7 @@ jobs:
           for result in $RESULTS; do [ "$result" = success ]; done
 
   Release:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next' # next: beta prereleases, channel tag 'beta'
     needs: [ Validate, Test ]
     runs-on: ubuntu-slim
     environment: release
