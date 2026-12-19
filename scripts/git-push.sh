@@ -38,7 +38,7 @@ fi
 
 # To run 'git push' you need write permission
 # Option 1. job permissions: contents: write (not good for protected branches though)
-#  (checkout@v <  6) .git/config is pre-configured with a ${{ github.token }} see misc/.git-config for example
+#  (checkout@v <  6) .git/config is pre-configured with a ${{ github.token }}
 #  (checkout@v >= 6) credentials in a separate file under $RUNNER_TEMP
 # Option 2. use an explicit token (GitHub App token or PAT) passed as env variable 'GH_TOKEN'
 #  => need to apply it to make 'git push' work, but first need to undo checkout@v5/6 configs as they might "win"
