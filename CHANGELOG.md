@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.1-beta.1](https://github.com/agilecustoms/release/compare/v6.4.0...v6.4.1-beta.1) (2026-12-19)
+
+### Build System
+
+* release@v6 instead of the beta channel ([ba978d1](https://github.com/agilecustoms/release/commit/ba978d1e0b110487b1641387200745b4ca3ab5e5))
+
+
 ## [6.4.0](https://github.com/agilecustoms/release/compare/v6.3.2...v6.4.0) (2026-12-19)
 
 ### Features
