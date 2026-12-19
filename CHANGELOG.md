@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.4](https://github.com/agilecustoms/release/compare/v7.0.0-beta.3...v7.0.0-beta.4) (2026-12-19)
+
+### Features
+
+* release-gh read from the config output of release-gen, which runs on every release ([803522f](https://github.com/agilecustoms/release/commit/803522f1ef294e4cd2b3631c0820747c9540ca14))
+
+
 ## [7.0.0-beta.3](https://github.com/agilecustoms/release/compare/v7.0.0-beta.2...v7.0.0-beta.3) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
