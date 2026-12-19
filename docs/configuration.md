@@ -1,15 +1,15 @@
 # Configuration
 
-Release behavior that is a property of the repository (release branches, commit types, git tag format, changelog)
-is described by one YAML schema. The same YAML is accepted from two places:
+Release behavior that is a property of the repository (release branches, commit types, git tag format, changelog,
+GitHub release) is described by one YAML schema. The same YAML is accepted from two places:
 
 - file `.release.yml` in the repository root: the configuration of this repository
 - input `config` of `agilecustoms/release`: the same YAML as a string. Meant for a company wrapper action
   that sets defaults for many repositories, see [best practices][best-practices-wrapper]
 
-Decisions that change from run to run stay inputs only: `version`, `version-bump`, `dev-release`.
+Decisions that change from run to run stay inputs only: `version`, `version-bump`, `dev-release`, `dry-run`.
 Everything else that `agilecustoms/release` takes as an input (AWS account, artifact types, Java version...)
-is not part of the schema: it describes how to publish, not how to version
+is not part of the schema: credentials, publish targets and tools of the release job, they depend on the workflow
 
 The [built-in defaults](#built-in-defaults) cover a repository that uses [conventional commits][conventional-commits]
 with the built-in types, releases from `main`, `next` (beta prerelease) and `N.x.x` maintenance branches:
@@ -41,12 +41,13 @@ The schema is published by [release-gen][release-gen-schema], the action that im
 | key             | default                                 | purpose                                                |
 |-----------------|-----------------------------------------|--------------------------------------------------------|
 | `branches`      | `N.x.x`, `main`, `next` as `beta`       | release branches, see [prereleases][prereleases]       |
-| `types`         | [built-in defaults](#built-in-defaults) | commit type -> version bump and release notes section  |
-| `rules`         | none                                    | version bump by scope (and type), for the rare case    |
 | `breaking`      | `major`                                 | bump of a breaking change: `major`, `minor` or `patch` |
-| `tag-format`    | `v${version}`                           | git tag format, `${version}` for bare tags             |
-| `floating-tags` | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`  |
 | `changelog`     | `CHANGELOG.md`, title `# Changelog`     | changelog file and its first line, `false` disables it |
+| `floating-tags` | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`  |
+| `release-gh`    | `true`                                  | create a GitHub release with the release notes         |
+| `rules`         | none                                    | version bump by scope (and type), for the rare case    |
+| `tag-format`    | `v${version}`                           | git tag format, `${version}` for bare tags             |
+| `types`         | [built-in defaults](#built-in-defaults) | commit type -> version bump and release notes section  |
 
 A key that is not in the schema fails the release: a typo must not fall back to a default silently
 
@@ -65,6 +66,24 @@ A branch named `N.x.x` or `N.N.x` is a maintenance branch w/o `range`.
 The channel of a branch defaults to its name, except the first release branch (`main`) whose channel is `latest`.
 Details and examples: [maintenance releases][maintenance-releases], [prereleases][prereleases],
 [floating tags][floating-tags]
+
+### changelog
+
+`file` is the changelog path, `title` its first line. `changelog: false` disables the changelog, the release notes
+still go to the GitHub release (if `release-gh` is `true`)
+
+### rules
+
+A list of `{ type, scope, release }`: `scope` and `release` are required, `type` is optional
+(w/o it the rule covers the scope under any type).
+A commit that matches a rule (all given fields equal) takes the highest `release` among the rules it matches
+instead of the `release` of its type. Its section still comes from `types`.
+Example: dependency updates by Dependabot are `build(deps):`, released as minor in a library that re-exports them:
+
+```yaml
+rules:
+  - { type: build, scope: deps, release: minor }
+```
 
 ### types
 
@@ -85,24 +104,6 @@ A breaking change (`!` after the type or a `BREAKING CHANGE:` footer) is release
 and shown under "BREAKING CHANGES" whatever its type.
 The highest bump over all commits since the last release wins
 
-### rules
-
-A list of `{ type, scope, release }`: `scope` and `release` are required, `type` is optional
-(w/o it the rule covers the scope under any type).
-A commit that matches a rule (all given fields equal) takes the highest `release` among the rules it matches
-instead of the `release` of its type. Its section still comes from `types`.
-Example: dependency updates by Dependabot are `build(deps):`, released as minor in a library that re-exports them:
-
-```yaml
-rules:
-  - { type: build, scope: deps, release: minor }
-```
-
-### changelog
-
-`file` is the changelog path, `title` its first line. `changelog: false` disables the changelog, the release notes
-still go to the GitHub release (if input `release-gh` is `true`)
-
 ## Built-in defaults
 
 The configuration w/o any `.release.yml` or `config` input, as `.release.yml` (the effective configuration
@@ -114,6 +115,13 @@ branches:
   - main
   - name: next
     prerelease: beta
+breaking: major
+changelog:
+  file: CHANGELOG.md
+  title: '# Changelog'
+floating-tags: true
+release-gh: true
+tag-format: v${version}
 types:
   feat:     { release: minor, section: Features }
   fix:      { release: patch, section: Bug Fixes }
@@ -127,12 +135,6 @@ types:
   test:     { release: patch, section: Miscellaneous }
   ci:       { release: patch, section: Miscellaneous }
   style:    { release: patch, section: Miscellaneous }
-breaking: major
-tag-format: v${version}
-floating-tags: true
-changelog:
-  file: CHANGELOG.md
-  title: '# Changelog'
 ```
 
 Sections appear in the release notes in the order of `types`, "BREAKING CHANGES" first.

@@ -20,9 +20,6 @@ inputs:
     default: 'false'
   pre-publish-script:
     required: false
-  release-gh:
-    required: false
-    default: 'true'
   summary:
     required: false
     default: '### Released ${version} :pushpin:'
@@ -51,7 +48,6 @@ runs:
         dev-branch-prefix: ${{ inputs.dev-branch-prefix }}
         dev-release: ${{ inputs.dev-release }}
         pre-publish-script: ${{ inputs.pre-publish-script }}
-        release-gh: ${{ inputs.release-gh }}
         summary: ${{ inputs.summary }}
         version: ${{ inputs.version }}
         version-bump: ${{ inputs.version-bump }}

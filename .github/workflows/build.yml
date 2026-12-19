@@ -44,6 +44,8 @@ jobs:
         id: test1
         continue-on-error: true
         uses: ./
+        with:
+          config: 'branches: ["${{ github.ref_name }}"]' # release-gen succeeds, the token check after it fails
 
       - name: Test 1. Verify it failed
         if: steps.test1.outcome != 'failure'
@@ -58,7 +60,6 @@ jobs:
         uses: ./
         with:
           app-private-key: not-a-key
-          release-gh: false
 
       - name: Test 1a. Verify it failed
         if: steps.test1a.outcome != 'failure'
@@ -108,7 +109,6 @@ jobs:
           aws-codeartifact-maven: publish
           aws-region: us-east-1
           aws-role: ci/publisher
-          release-gh: false
 
       - name: Test 4. Verify it failed
         if: steps.test4.outcome != 'failure'
@@ -127,7 +127,6 @@ jobs:
         uses: ./
         with:
           aws-s3-bucket: some-bucket
-          release-gh: false
 
       - name: Test 5. Verify it failed
         if: steps.test5.outcome != 'failure'
@@ -147,7 +146,6 @@ jobs:
           aws-account: '123456789012'
           aws-region: us-east-1
           aws-role: ci/publisher
-          release-gh: false
 
       - name: Test 6. Verify it failed
         if: steps.test6.outcome != 'failure'
@@ -166,7 +164,6 @@ jobs:
         uses: ./
         with:
           gcp-artifact-repository: my-repo
-          release-gh: false
 
       - name: Test 7. Verify it failed
         if: steps.test7.outcome != 'failure'
@@ -178,7 +175,7 @@ jobs:
   # - the action is checked out into 'action/', workspace root becomes the sandbox repo
   #   (release-gen writes CHANGELOG.md relative to workspace root)
   # - sandbox branch has the same name as the current branch, because release-gen takes the branch from GITHUB_REF
-  # - no GH_TOKEN and release-gh: false, so 'git push' goes to the sandbox 'origin'
+  # - no GH_TOKEN and release-gh: false in config, so 'git push' goes to the sandbox 'origin'
   E2E-Versioning:
     runs-on: ubuntu-latest
     env:
@@ -215,8 +212,9 @@ jobs:
         id: test1
         uses: ./action
         with:
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: '' # do not print "Released v1.0.0" in this workflow's summary
 
       - name: Test 1. Verify version, tags, release commit, CHANGELOG.md and package.json
@@ -246,8 +244,9 @@ jobs:
         id: test2
         uses: ./action
         with:
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 2. Verify version and floating tags
@@ -277,7 +276,7 @@ jobs:
           config: |
             branches: ["${{ github.ref_name }}"]
             changelog: false
-          release-gh: false
+            release-gh: false
           summary: ''
 
       - name: Test 3. Verify v1.0.2 is released and CHANGELOG.md is unchanged
@@ -404,8 +403,9 @@ jobs:
         id: test1
         uses: ./action
         with:
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 1. Verify tags, outputs and versions in manifests
@@ -438,7 +438,7 @@ jobs:
           config: |
             branches: ["${{ github.ref_name }}"]
             tag-format: release-${version}
-          release-gh: false
+            release-gh: false
           summary: ''
           version: 2.0.0
 
@@ -464,7 +464,9 @@ jobs:
     env:
       BRANCH: ${{ github.ref_name }}
       ORIGIN: ${{ github.workspace }}/../origin.git
-      CONFIG: 'branches: ["e2e-main", {"name": "${{ github.ref_name }}", "prerelease": "alpha", "channel": "beta"}]'
+      CONFIG: |
+        branches: ["e2e-main", {"name": "${{ github.ref_name }}", "prerelease": "alpha", "channel": "beta"}]
+        release-gh: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -498,7 +500,6 @@ jobs:
         uses: ./action
         with:
           config: ${{ env.CONFIG }}
-          release-gh: false
           summary: ''
 
       - name: Test 1. Verify version, tags, git notes and package.json
@@ -529,7 +530,6 @@ jobs:
         uses: ./action
         with:
           config: ${{ env.CONFIG }}
-          release-gh: false
           summary: ''
 
       - name: Test 2. Verify version and channel tag is moved
@@ -555,7 +555,6 @@ jobs:
         uses: ./action
         with:
           config: ${{ env.CONFIG }}
-          release-gh: false
           summary: ''
           version-bump: default-patch
 
@@ -608,8 +607,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$version" > version.txt
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 1. Verify version.txt is updated in release commit
@@ -631,8 +631,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$git_tag" > build-info.txt && git add build-info.txt
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 2. Verify build-info.txt is in release commit
@@ -654,8 +655,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$version" > not-added.txt
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 3. Verify v1.0.2 is released without not-added.txt
@@ -685,8 +687,9 @@ jobs:
         continue-on-error: true
         uses: ./action
         with:
-          config: 'branches: ["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 4. Verify it failed

@@ -124,7 +124,7 @@ Here you provide company-specific defaults, see comment `# company-specific defa
 For parameters that may vary - you add them in `inputs` section and pass them through,
 see comment `# pass through inputs`.
 For pass-through inputs you can use either same defaults as in `agilecustoms/release`
-(like `release-gh` default is true) and for others you may want to set your own defaults (like `summary`).
+(like `dev-release` default is false) and for others you may want to set your own defaults (like `summary`).
 
 Especially useful to provide default value for input `config` (release branches, commit types).
 This is the recommended way to have shared release configuration among multiple repos.

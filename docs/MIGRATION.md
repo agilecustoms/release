@@ -17,6 +17,7 @@ is ignored with a GitHub warning "Unexpected input(s)", so check the workflow lo
 | input `floating-tags`    | `floating-tags`                                                           |
 | input `changelog-file`   | `changelog.file`; `changelog-file: ''` becomes `changelog: false`         |
 | input `changelog-title`  | `changelog.title`                                                         |
+| input `release-gh`       | `release-gh`                                                              |
 | env variable `GH_TOKEN`  | input `github-token` or a GitHub App, see [authorization][auth]           |
 
 Steps:
@@ -27,13 +28,14 @@ Steps:
    (the built-in defaults are `v${version}`, `true`, `CHANGELOG.md`, `# Changelog`: an input with the default value
    is simply dropped). `release-channel` becomes `channel` of the branch: an explicit `version` is released
    from a branch listed in `branches`, with the channel and floating versions of that branch
-4. a wrapper action that passed any of the seven inputs through drops them; its `config` input carries the defaults
-5. an env variable `GH_TOKEN` of the release step becomes input `github-token`
-6. the default `java-version` is 25 (was 21): set `java-version: 21` to stay on Java 21
-7. input `python-version` is removed (it was never used): drop it
-8. input `npm-visibility` is removed: npm takes the access from `package.json`. A scoped package that was published
+4. `release-gh: false` moves from the inputs to the key too
+5. a wrapper action that passed any of the eight inputs through drops them; its `config` input carries the defaults
+6. an env variable `GH_TOKEN` of the release step becomes input `github-token`
+7. the default `java-version` is 25 (was 21): set `java-version: 21` to stay on Java 21
+8. input `python-version` is removed (it was never used): drop it
+9. input `npm-visibility` is removed: npm takes the access from `package.json`. A scoped package that was published
    with the default `public` needs `"publishConfig": { "access": "public" }` in `package.json`
-9. switch to `agilecustoms/release@v7`
+10. switch to `agilecustoms/release@v7`
 
 ## v5 -> v6
 

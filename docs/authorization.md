@@ -221,7 +221,7 @@ Option 2: pass PAT in `actions/checkout` `token` parameter
     token: ${{ secrets.GH_TOKEN }}
 ```
 
-You must use Option 1 to make a GH release (input `release-gh` is `true` by default).
+You must use Option 1 to make a GH release (key `release-gh` of `.release.yml` is `true` by default).
 If not use GH releases, you can choose Option 1 or 2, but Option 1 is still recommended —
 it limits write access to the steps of `agilecustoms/release` that push and create GH release.
 In Option 2 all steps (after checkout) effectively have permission to commit and push in protected branch

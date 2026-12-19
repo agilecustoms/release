@@ -132,7 +132,6 @@ _There are no required inputs. The action only controls that the combination of 
 | java-version                   | 25                | Java version to use, [example][aws-codeartifact-maven]         |
 | npm-publish                    | false             | If true, publish package to npmjs.com, [example][npmjs]        |
 | pre-publish-script             |                   | Script to update version in custom files, see details          |
-| release-gh                     | true              | If true, create a GitHub release                               |
 | summary                        | (see description) | Text to print in step summary, see details                     |
 | update-version-in-manifest     | true              | Update version in pom.xml, package.json, pyproject.toml        |
 | version                        |                   | Explicit version instead of auto-generation, see details       |
@@ -157,8 +156,8 @@ Details:
   In this script you can use variables `$version` (e.g. `1.2.3`) and `$git_tag` (e.g. `v1.2.3`).
   Script changes in tracked files go into the release commit; to include a new file, `git add` it in the script.
   See example in [npmjs][npmjs]
-- `config`: release branches, commit types, tag format, changelog as YAML, same schema as file `.release.yml`
-  in the repository. Meant for a company wrapper action, see [configuration](./docs/configuration.md)
+- `config`: release branches, commit types, tag format, changelog, GitHub release as YAML,
+  same schema as file `.release.yml` in the repository. Meant for a company wrapper action, see [configuration](./docs/configuration.md)
 - `dry-run`: the next version and the release notes are printed, and nothing is published, committed or tagged.
   Use it in a PR workflow to check a change of `.release.yml`, see [configuration](./docs/configuration.md)
 - `summary`: Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`.

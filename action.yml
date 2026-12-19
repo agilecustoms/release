@@ -98,10 +98,6 @@ inputs:
   pre-publish-script:
     description: 'Shell script that allows you to update version in custom file(s), not only files governed by build tool (pom.xml, package.json, etc)'
     required: false
-  release-gh:
-    description: 'If true, then create a GitHub release with the same name as the tag'
-    required: false
-    default: 'true'
   summary:
     description: 'Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`. Set empty string to omit summary generation'
     required: false
@@ -132,12 +128,6 @@ runs:
         fi
 
 ## Phase 1.2 - Validate secrets (tokens) passed via inputs or env variables
-
-    - name: Validate GH token
-      if: inputs.release-gh == 'true' && inputs.dev-release != 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
-      shell: bash
-      run: |
-        echo "Error: app-client-id/app-private-key or github-token is required to create GH release" >&2; exit 1
 
     - name: Validate GitHub App inputs
       if: (inputs.app-client-id != '') != (inputs.app-private-key != '')
@@ -194,6 +184,13 @@ runs:
         dry_run: ${{ inputs.dry-run }}
         version: ${{ inputs.version }}
         version_bump: ${{ inputs.version-bump }}
+
+    # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
+    - name: Validate GH token
+      if: steps.release_gen.outputs.release_gh == 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
+      shell: bash
+      run: |
+        echo "Error: app-client-id/app-private-key or github-token is required to create GH release (release-gh: true)" >&2; exit 1
 
     - name: Finalize version and tags
       id: version
@@ -395,7 +392,7 @@ runs:
 
     # standard --generate-notes just add one line "**Full Changelog**: https://github.com/agilecustoms/{repo}/compare/v0.1.3...v0.1.4"
     - name: GitHub Release
-      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && inputs.release-gh == 'true' && steps.release_gen.outputs.notes_tmp_file)
+      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && steps.release_gen.outputs.release_gh == 'true' && steps.release_gen.outputs.notes_tmp_file)
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
