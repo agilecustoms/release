@@ -30,7 +30,8 @@ Steps:
 4. a wrapper action that passed any of the seven inputs through drops them; its `config` input carries the defaults
 5. an env variable `GH_TOKEN` of the release step becomes input `github-token`
 6. the default `java-version` is 25 (was 21): set `java-version: 21` to stay on Java 21
-7. switch to `agilecustoms/release@v7`
+7. input `python-version` is removed (it was never used): drop it
+8. switch to `agilecustoms/release@v7`
 
 ## v5 -> v6
 

@@ -133,7 +133,6 @@ _There are no required inputs. The action only controls that the combination of 
 | npm-publish                    | false             | If true, publish package to npmjs.com, [example][npmjs]        |
 | npm-visibility                 | public            | With `npm-publish`: `public` or `private` (not tested yet)     |
 | pre-publish-script             |                   | Script to update version in custom files, see details          |
-| python-version                 | 3.15              | Python version. Not in use right now                           |
 | release-gh                     | true              | If true, create a GitHub release                               |
 | summary                        | (see description) | Text to print in step summary, see details                     |
 | update-version-in-manifest     | true              | Update version in pom.xml, package.json, pyproject.toml        |
