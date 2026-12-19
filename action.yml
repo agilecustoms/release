@@ -42,10 +42,6 @@ inputs:
   config:
     description: 'Release configuration as YAML, same schema as `.release.yml` of the repository (which wins over it): the defaults of a company wrapper action, see docs/configuration.md'
     required: false
-  dev-branch-prefix:
-    description: 'Allows you to enforce branch prefix for dev-releases; this helps to write auto-disposal rules. Empty string disables enforcement'
-    required: false
-    default: 'feature/'
   dev-release:
     description: 'Allows you to create a temporary named release, mainly for dev testing. Implementation is different for all supported artifact types'
     required: false
@@ -150,7 +146,6 @@ runs:
       env:
         VERSION: ${{ inputs.version }}
         DEV_RELEASE: ${{ inputs.dev-release }}
-        DEV_BRANCH_PREFIX: ${{ inputs.dev-branch-prefix }}
         AWS_ACCOUNT: ${{ inputs.aws-account }}
         AWS_REGION: ${{ inputs.aws-region }}
         AWS_ROLE: ${{ inputs.aws-role }}
@@ -180,6 +175,20 @@ runs:
         dry_run: ${{ inputs.dry-run }}
         version: ${{ inputs.version }}
         version_bump: ${{ inputs.version-bump }}
+
+    # dev-branch-prefix is a key of the configuration: dev-release artifacts are named by branch and deleted by prefix
+    - name: Validate dev-release branch
+      if: inputs.dev-release == 'true' && fromJSON(steps.release_gen.outputs.config)['dev-branch-prefix']
+      shell: bash
+      env:
+        DEV_BRANCH_PREFIX: ${{ fromJSON(steps.release_gen.outputs.config)['dev-branch-prefix'] }}
+      run: |
+        # Validate dev-release branch
+        branch="${GITHUB_REF#refs/heads/}"
+        if [[ "$branch" != "$DEV_BRANCH_PREFIX"* ]]; then
+          echo "Error: current branch '$branch' must start with '$DEV_BRANCH_PREFIX' (key dev-branch-prefix) when dev-release is true" >&2
+          exit 1
+        fi
 
     # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
     - name: Validate GH token

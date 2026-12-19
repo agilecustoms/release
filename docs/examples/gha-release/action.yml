@@ -12,9 +12,6 @@ inputs:
         perf: false
         deps: { release: patch, section: Dependencies }
       tag-format: ${version}
-  dev-branch-prefix:
-    required: false
-    default: 'feature/'
   dev-release:
     required: false
     default: 'false'
@@ -45,7 +42,6 @@ runs:
         aws-codeartifact-maven: ${{ inputs.aws-codeartifact-maven }}
         config: ${{ inputs.config }}
         aws-ecr: ${{ inputs.aws-ecr }}
-        dev-branch-prefix: ${{ inputs.dev-branch-prefix }}
         dev-release: ${{ inputs.dev-release }}
         pre-publish-script: ${{ inputs.pre-publish-script }}
         summary: ${{ inputs.summary }}

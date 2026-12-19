@@ -73,7 +73,6 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          dev-branch-prefix: ''
           dev-release: true
           version: 1.2.3
 
@@ -90,7 +89,7 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          dev-branch-prefix: no-such-prefix/
+          config: 'dev-branch-prefix: no-such-prefix/'
           dev-release: true
 
       - name: Test 3. Verify it failed
@@ -294,7 +293,7 @@ jobs:
         id: test4
         uses: ./action
         with:
-          dev-branch-prefix: '' # run on any branch
+          config: "dev-branch-prefix: ''" # run on any branch
           dev-release: true
           npm-publish: true # would fail w/o npm credentials if not skipped for dev-release
           # GH_TOKEN is not needed even though release-gh is true (default)

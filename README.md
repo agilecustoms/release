@@ -116,7 +116,6 @@ _There are no required inputs. The action only controls that the combination of 
 | aws-s3-bucket                  |                   | AWS S3 bucket to upload artifacts to                           |
 | aws-s3-dir                     |                   | S3 bucket directory to upload artifacts to, see details        |
 | config                         |                   | Release configuration as YAML, see details                     |
-| dev-branch-prefix              | feature/          | Required branch prefix for dev-releases, see details           |
 | dev-release                    | false             | Temporary named release for dev testing, see details           |
 | dry-run                        | false             | Print the next version and notes, publish nothing, see details |
 | gcp-artifact-repository        |                   | Artifact Registry repo to push docker image to, e.g. `my-repo` |
@@ -142,8 +141,6 @@ Details:
   publish - publish maven artifacts to AWS CodeArtifact, build - just access CodeArtifact to update version in pom.xml
 - `aws-s3-dir`: Allows you to specify AWS S3 bucket directory to upload artifacts to.
   By default, just place in `bucket/{repo-name}/{version}/*`
-- `dev-branch-prefix`: Allows you to enforce branch prefix for dev-releases; this helps to write auto-disposal rules.
-  Empty string disables enforcement
 - `dev-release`: Allows you to create a temporary named release, mainly for dev testing.
   Implementation is different for all supported artifact types
 - `gcp-workload-identity-provider`: Workload Identity Provider full name:

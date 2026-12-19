@@ -97,7 +97,7 @@ and run `agilecustoms/release` action in `dev-release` mode on this branch.
 Git acts like glue for all other artifacts: branch `feature/login` becomes `feature-login` version.
 IaC files such as Terraform are accessible via `?ref=feature/login`
 
-Input `dev-branch-prefix` (default is `feature/`) enforces that only branches with this prefix
+Key `dev-branch-prefix` of `.release.yml` (default is `feature/`) enforces that only branches with this prefix
 can run `agilecustoms/release` in dev-release mode.
 This helps with [security][dev-release-security] and auto cleanup
 

@@ -145,7 +145,8 @@ ECR has two great features:
 - immutable repo with exclusions
 - support lifecycle rules by tag prefix
 
-`agilecustoms/release` action enforces branch name prefix (configured via `dev-branch-prefix`, default is `feature/`)
+`agilecustoms/release` action enforces branch name prefix
+(key `dev-branch-prefix` of `.release.yml`, default is `feature/`)
 
 Combine all together:
 - you can allow your dev team to make dev-releases from `feature/` branches

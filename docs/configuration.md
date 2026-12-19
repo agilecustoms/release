@@ -1,7 +1,7 @@
 # Configuration
 
 Release behavior that is a property of the repository (release branches, commit types, git tag format, changelog,
-GitHub release, version in manifests) is described by one YAML schema. The same YAML is accepted from two places:
+GitHub release, version in manifests, dev-release branches) is described by one YAML schema. The same YAML is accepted from two places:
 
 - file `.release.yml` in the repository root: the configuration of this repository
 - input `config` of `agilecustoms/release`: the same YAML as a string. Meant for a company wrapper action
@@ -43,6 +43,7 @@ The schema is published by [release-gen][release-gen-schema], the action that im
 | `branches`                   | `N.x.x`, `main`, `next` as `beta`       | release branches, see [prereleases][prereleases]                                |
 | `breaking`                   | `major`                                 | bump of a breaking change: `major`, `minor` or `patch`                          |
 | `changelog`                  | `CHANGELOG.md`, title `# Changelog`     | changelog file and its first line, `false` disables it                          |
+| `dev-branch-prefix`          | `feature/`                              | a dev-release only from a branch with this prefix, empty for any branch         |
 | `floating-tags`              | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`                           |
 | `release-gh`                 | `true`                                  | create a GitHub release with the release notes                                  |
 | `rules`                      | none                                    | version bump by scope (and type), for the rare case                             |
@@ -120,6 +121,7 @@ breaking: major
 changelog:
   file: CHANGELOG.md
   title: '# Changelog'
+dev-branch-prefix: feature/
 floating-tags: true
 release-gh: true
 tag-format: v${version}
