@@ -95,10 +95,6 @@ inputs:
     description: 'If true, then publish package to npmjs.com registry'
     required: false
     default: 'false'
-  npm-visibility:
-    description: 'Used together with input `npm-publish`. Specifies package visibility: public or private'
-    required: false
-    default: 'public'
   pre-publish-script:
     description: 'Shell script that allows you to update version in custom file(s), not only files governed by build tool (pom.xml, package.json, etc)'
     required: false
@@ -159,12 +155,6 @@ runs:
         client-id: ${{ inputs.app-client-id }}
         private-key: ${{ inputs.app-private-key }}
         permission-contents: write
-
-    - name: Validate npm visibility
-      if: inputs.npm-publish == 'true' && ! (inputs.npm-visibility == 'public' || inputs.npm-visibility == 'private')
-      shell: bash
-      run: |
-        echo "Error: npm-visibility must be either 'public' or 'private'" >&2; exit 1
 
 ## Phase 1.3 - Validate the rest of inputs, infer defaults
 
@@ -374,7 +364,6 @@ runs:
       if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
       shell: bash
       env:
-        NPM_VISIBILITY: ${{ inputs.npm-visibility }}
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
       run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
 

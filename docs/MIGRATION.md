@@ -31,7 +31,9 @@ Steps:
 5. an env variable `GH_TOKEN` of the release step becomes input `github-token`
 6. the default `java-version` is 25 (was 21): set `java-version: 21` to stay on Java 21
 7. input `python-version` is removed (it was never used): drop it
-8. switch to `agilecustoms/release@v7`
+8. input `npm-visibility` is removed: npm takes the access from `package.json`. A scoped package that was published
+   with the default `public` needs `"publishConfig": { "access": "public" }` in `package.json`
+9. switch to `agilecustoms/release@v7`
 
 ## v5 -> v6
 

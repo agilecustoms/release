@@ -67,14 +67,14 @@ jobs:
           exit 1
 
 
-      - name: Test 2. Should fail if npm-visibility is neither public nor private
+      - name: Test 2. Should fail if version is passed together with dev-release
         id: test2
         continue-on-error: true
         uses: ./
         with:
-          npm-publish: true
-          npm-visibility: internal
-          release-gh: false
+          dev-branch-prefix: ''
+          dev-release: true
+          version: 1.2.3
 
       - name: Test 2. Verify it failed
         if: steps.test2.outcome != 'failure'
@@ -83,14 +83,14 @@ jobs:
           exit 1
 
 
-      - name: Test 3. Should fail if version is passed together with dev-release
+      # prefix that no branch has, so the test works on any branch
+      - name: Test 3. Should fail if dev-release branch doesn't start with dev-branch-prefix
         id: test3
         continue-on-error: true
         uses: ./
         with:
-          dev-branch-prefix: ''
+          dev-branch-prefix: no-such-prefix/
           dev-release: true
-          version: 1.2.3
 
       - name: Test 3. Verify it failed
         if: steps.test3.outcome != 'failure'
@@ -99,24 +99,8 @@ jobs:
           exit 1
 
 
-      # prefix that no branch has, so the test works on any branch
-      - name: Test 4. Should fail if dev-release branch doesn't start with dev-branch-prefix
+      - name: Test 4. Should fail if aws-codeartifact-maven is set without aws-codeartifact-domain
         id: test4
-        continue-on-error: true
-        uses: ./
-        with:
-          dev-branch-prefix: no-such-prefix/
-          dev-release: true
-
-      - name: Test 4. Verify it failed
-        if: steps.test4.outcome != 'failure'
-        run: |
-          echo "Expected failure, got ${{ steps.test4.outcome }}"
-          exit 1
-
-
-      - name: Test 5. Should fail if aws-codeartifact-maven is set without aws-codeartifact-domain
-        id: test5
         continue-on-error: true
         uses: ./
         with:
@@ -126,6 +110,25 @@ jobs:
           aws-role: ci/publisher
           release-gh: false
 
+      - name: Test 4. Verify it failed
+        if: steps.test4.outcome != 'failure'
+        run: |
+          echo "Expected failure, got ${{ steps.test4.outcome }}"
+          exit 1
+
+
+      # s3/ directory means "publish to S3"
+      - name: Test 5. Setup s3/ directory
+        run: mkdir -p s3
+
+      - name: Test 5. Should fail if s3/ exists but aws-account, aws-region and aws-role are not passed
+        id: test5
+        continue-on-error: true
+        uses: ./
+        with:
+          aws-s3-bucket: some-bucket
+          release-gh: false
+
       - name: Test 5. Verify it failed
         if: steps.test5.outcome != 'failure'
         run: |
@@ -133,16 +136,17 @@ jobs:
           exit 1
 
 
-      # s3/ directory means "publish to S3"
       - name: Test 6. Setup s3/ directory
         run: mkdir -p s3
 
-      - name: Test 6. Should fail if s3/ exists but aws-account, aws-region and aws-role are not passed
+      - name: Test 6. Should fail if s3/ exists but aws-s3-bucket is not passed
         id: test6
         continue-on-error: true
         uses: ./
         with:
-          aws-s3-bucket: some-bucket
+          aws-account: '123456789012'
+          aws-region: us-east-1
+          aws-role: ci/publisher
           release-gh: false
 
       - name: Test 6. Verify it failed
@@ -152,42 +156,22 @@ jobs:
           exit 1
 
 
-      - name: Test 7. Setup s3/ directory
-        run: mkdir -p s3
-
-      - name: Test 7. Should fail if s3/ exists but aws-s3-bucket is not passed
-        id: test7
-        continue-on-error: true
-        uses: ./
-        with:
-          aws-account: '123456789012'
-          aws-region: us-east-1
-          aws-role: ci/publisher
-          release-gh: false
-
-      - name: Test 7. Verify it failed
-        if: steps.test7.outcome != 'failure'
-        run: |
-          echo "Expected failure, got ${{ steps.test7.outcome }}"
-          exit 1
-
-
       # remove s3/ from tests 6, 7: otherwise test fails on missing aws-* inputs, not on the reason under test
-      - name: Test 8. Remove s3/ directory
+      - name: Test 7. Remove s3/ directory
         run: rm -rf s3
 
-      - name: Test 8. Should fail if gcp-artifact-repository is set without gcp-project, gcp-region, gcp-service-account and gcp-workload-identity-provider
-        id: test8
+      - name: Test 7. Should fail if gcp-artifact-repository is set without gcp-project, gcp-region, gcp-service-account and gcp-workload-identity-provider
+        id: test7
         continue-on-error: true
         uses: ./
         with:
           gcp-artifact-repository: my-repo
           release-gh: false
 
-      - name: Test 8. Verify it failed
-        if: steps.test8.outcome != 'failure'
+      - name: Test 7. Verify it failed
+        if: steps.test7.outcome != 'failure'
         run: |
-          echo "Expected failure, got ${{ steps.test8.outcome }}"
+          echo "Expected failure, got ${{ steps.test7.outcome }}"
           exit 1
 
   # Real release (version generation, changelog, manifest update, commit, tags, push) into a local sandbox repo:

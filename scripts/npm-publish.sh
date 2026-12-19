@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Publish package in npmjs. On re-run, ignore "version already exists" (published by the previous attempt)
-# Inputs (env): NPM_VISIBILITY (public/private), CHANNEL (npm dist-tag)
+# Inputs (env): CHANNEL (npm dist-tag). Access (public/restricted) comes from publishConfig.access of package.json
 set -eo pipefail
 
 set +e
-npm publish --access "$NPM_VISIBILITY" --tag "$CHANNEL" 2>&1 | tee /tmp/npm_publish.log
+npm publish --tag "$CHANNEL" 2>&1 | tee /tmp/npm_publish.log
 error_code=${PIPESTATUS[0]}
 set -e
 
