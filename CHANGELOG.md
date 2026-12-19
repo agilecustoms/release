@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0-beta.6](https://github.com/agilecustoms/release/compare/v7.0.0-beta.5...v7.0.0-beta.6) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* dev-branch-prefix input removed, key of .release.yml
+
+### Features
+
+* dev-branch-prefix input removed, key of .release.yml ([e3c6b3e](https://github.com/agilecustoms/release/commit/e3c6b3e168db26032e3142834fa41d0c1c50639f))
+
+
 ## [7.0.0-beta.5](https://github.com/agilecustoms/release/compare/v7.0.0-beta.4...v7.0.0-beta.5) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
