@@ -1,5 +1,20 @@
 # Changelog
 
+## [7.0.0-beta.3](https://github.com/agilecustoms/release/compare/v7.0.0-beta.2...v7.0.0-beta.3) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* release-gh input removed, key release-gh of .release.yml
+* npm-visibility input removed, npm takes the access from publishConfig.access of package.json
+* python-version input removed, it was never used
+
+### Features
+
+* npm-visibility input removed, npm takes the access from publishConfig.access of package.json ([f92215c](https://github.com/agilecustoms/release/commit/f92215c1bd1fb6a86fca8311f532147cd1b67c05))
+* python-version input removed, it was never used ([69b4bf5](https://github.com/agilecustoms/release/commit/69b4bf5a38e6c22f2df80df932de39952a350e77))
+* release-gh input removed, key release-gh of .release.yml ([af57d90](https://github.com/agilecustoms/release/commit/af57d903d5b7fb8219b4243dfe6a58ba2a1a8231))
+
+
 ## [7.0.0-beta.2](https://github.com/agilecustoms/release/compare/v7.0.0-beta.1...v7.0.0-beta.2) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
