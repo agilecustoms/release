@@ -1,5 +1,23 @@
 # Changelog
 
+## [7.0.0-beta.1](https://github.com/agilecustoms/release/compare/v6.4.1-beta.1...v7.0.0-beta.1) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* default java-version is 25
+* inputs release-branches, release-plugins, release-channel, tag-format, floating-tags, changelog-file, changelog-title and env GH_TOKEN removed
+
+### Features
+
+* default java-version is 25 ([98d30b3](https://github.com/agilecustoms/release/commit/98d30b31e448b80309a78c83be8ee76caf840548))
+* default python-version is 3.15 ([33f3583](https://github.com/agilecustoms/release/commit/33f3583613ca752267c69223b1a02ae72d57b273))
+* inputs release-branches, release-plugins, release-channel, tag-format, floating-tags, changelog-file, changelog-title and env GH_TOKEN removed ([0330d03](https://github.com/agilecustoms/release/commit/0330d034c14d9ad0bf72c93a65da89f55cfb1a0e))
+
+### Miscellaneous
+
+* remove the sample git configs of checkout v5 and v6 from misc/ ([d93ec8c](https://github.com/agilecustoms/release/commit/d93ec8cee6ac601bef3a0a98b963913efffcdb2b))
+
+
 ## [6.4.1-beta.1](https://github.com/agilecustoms/release/compare/v6.4.0...v6.4.1-beta.1) (2026-12-19)
 
 ### Build System
