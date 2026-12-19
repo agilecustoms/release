@@ -129,7 +129,7 @@ _There are no required inputs. The action only controls that the combination of 
 | java-cache-dependency-path     | **/pom.xml        | Files hashed into the Maven cache key                          |
 | java-cache-key                 | default           | Name of the Maven cache to restore, see details                |
 | java-distribution              | temurin           | Java distribution, Temurin is pre-cached in ubuntu-latest      |
-| java-version                   | 21                | Java version to use, [example][aws-codeartifact-maven]         |
+| java-version                   | 25                | Java version to use, [example][aws-codeartifact-maven]         |
 | npm-publish                    | false             | If true, publish package to npmjs.com, [example][npmjs]        |
 | npm-visibility                 | public            | With `npm-publish`: `public` or `private` (not tested yet)     |
 | pre-publish-script             |                   | Script to update version in custom files, see details          |

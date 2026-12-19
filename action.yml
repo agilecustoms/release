@@ -90,7 +90,7 @@ inputs:
   java-version:
     description: 'Java version to use'
     required: false
-    default: '21'
+    default: '25' # latest LTS as of Dec 2025
   npm-publish:
     description: 'If true, then publish package to npmjs.com registry'
     required: false
