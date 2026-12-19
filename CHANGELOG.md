@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0-beta.5](https://github.com/agilecustoms/release/compare/v7.0.0-beta.4...v7.0.0-beta.5) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* update-version-in-manifest input removed, key of .release.yml
+
+### Features
+
+* update-version-in-manifest input removed, key of .release.yml ([c8985f5](https://github.com/agilecustoms/release/commit/c8985f5400994f2c07bdf1abcbb93c11b9c84674))
+
+
 ## [7.0.0-beta.4](https://github.com/agilecustoms/release/compare/v7.0.0-beta.3...v7.0.0-beta.4) (2026-12-19)
 
 ### Features
