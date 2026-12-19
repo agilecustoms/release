@@ -7,18 +7,19 @@ of a wrapper action), see [configuration](./configuration.md). The inputs and th
 that described it before are gone: `.releaserc.json` fails the release with a hint, an input still passed
 is ignored with a GitHub warning "Unexpected input(s)", so check the workflow log after the switch
 
-| removed                  | `.release.yml` / `config`                                                 |
-|--------------------------|---------------------------------------------------------------------------|
-| `.releaserc.json`        | the whole file, see [migration from .releaserc.json][migration-releaserc] |
-| input `release-branches` | `branches`                                                                |
-| input `release-plugins`  | `types`, `rules`                                                          |
-| input `release-channel`  | `channel` of the branch in `branches`                                     |
-| input `tag-format`       | `tag-format`                                                              |
-| input `floating-tags`    | `floating-tags`                                                           |
-| input `changelog-file`   | `changelog.file`; `changelog-file: ''` becomes `changelog: false`         |
-| input `changelog-title`  | `changelog.title`                                                         |
-| input `release-gh`       | `release-gh`                                                              |
-| env variable `GH_TOKEN`  | input `github-token` or a GitHub App, see [authorization][auth]           |
+| removed                            | `.release.yml` / `config`                                                 |
+|------------------------------------|---------------------------------------------------------------------------|
+| `.releaserc.json`                  | the whole file, see [migration from .releaserc.json][migration-releaserc] |
+| input `release-branches`           | `branches`                                                                |
+| input `release-plugins`            | `types`, `rules`                                                          |
+| input `release-channel`            | `channel` of the branch in `branches`                                     |
+| input `tag-format`                 | `tag-format`                                                              |
+| input `floating-tags`              | `floating-tags`                                                           |
+| input `changelog-file`             | `changelog.file`; `changelog-file: ''` becomes `changelog: false`         |
+| input `changelog-title`            | `changelog.title`                                                         |
+| input `release-gh`                 | `release-gh`                                                              |
+| input `update-version-in-manifest` | `update-version-in-manifest`                                              |
+| env variable `GH_TOKEN`            | input `github-token` or a GitHub App, see [authorization][auth]           |
 
 Steps:
 1. release once with `agilecustoms/release@v6`: the log and the step summary show the equivalent `.release.yml`
@@ -28,8 +29,8 @@ Steps:
    (the built-in defaults are `v${version}`, `true`, `CHANGELOG.md`, `# Changelog`: an input with the default value
    is simply dropped). `release-channel` becomes `channel` of the branch: an explicit `version` is released
    from a branch listed in `branches`, with the channel and floating versions of that branch
-4. `release-gh: false` moves from the inputs to the key too
-5. a wrapper action that passed any of the eight inputs through drops them; its `config` input carries the defaults
+4. `release-gh: false` and `update-version-in-manifest: false` move from the inputs to the keys too
+5. a wrapper action that passed any of the nine inputs through drops them; its `config` input carries the defaults
 6. an env variable `GH_TOKEN` of the release step becomes input `github-token`
 7. the default `java-version` is 25 (was 21): set `java-version: 21` to stay on Java 21
 8. input `python-version` is removed (it was never used): drop it

@@ -102,10 +102,6 @@ inputs:
     description: 'Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`. Set empty string to omit summary generation'
     required: false
     default: '### Released ${version}'
-  update-version-in-manifest:
-    description: 'Update version in language-specific manifest files (e.g., pom.xml, package.json, pyproject.toml)'
-    required: false
-    default: 'true'
   version:
     description: 'Explicit version to use instead of auto-generation'
     required: false
@@ -266,7 +262,7 @@ runs:
         java-setup: false
 
     - name: Update version in pom.xml
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('pom.xml') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('pom.xml') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in pom.xml
@@ -277,27 +273,27 @@ runs:
     # so unfortunately, even just to update versions in pom.xml, we need to have AWS CodeArtifact access :(
 
     - name: Update version in package.json
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('package.json') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('package.json') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in package.json
         npm version ${{ steps.version.outputs.version }} --no-git-tag-version
 
     - name: Update version in pyproject.toml
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('pyproject.toml') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('pyproject.toml') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in pyproject.toml
         sed -i 's/^version[[:space:]]*=[[:space:]]*".*"/version = "${{ steps.version.outputs.version }}"/' pyproject.toml
 
     - name: Install uv
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('uv.lock') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('uv.lock') && inputs.dev-release != 'true')
       uses: astral-sh/setup-uv@v10.4.2 # no floating tags :(
 
     # sadly but 'uv lock' downloads python bcz system one (installed in Ubuntu) != .python-version
     # note: Poetry doesn't track app version in its poetry.lock file, so no need to update
     - name: Update version in uv.lock
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('uv.lock') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('uv.lock') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in uv.lock

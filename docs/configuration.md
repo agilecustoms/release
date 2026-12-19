@@ -1,7 +1,7 @@
 # Configuration
 
 Release behavior that is a property of the repository (release branches, commit types, git tag format, changelog,
-GitHub release) is described by one YAML schema. The same YAML is accepted from two places:
+GitHub release, version in manifests) is described by one YAML schema. The same YAML is accepted from two places:
 
 - file `.release.yml` in the repository root: the configuration of this repository
 - input `config` of `agilecustoms/release`: the same YAML as a string. Meant for a company wrapper action
@@ -38,16 +38,17 @@ The schema is published by [release-gen][release-gen-schema], the action that im
 
 ## Keys
 
-| key             | default                                 | purpose                                                |
-|-----------------|-----------------------------------------|--------------------------------------------------------|
-| `branches`      | `N.x.x`, `main`, `next` as `beta`       | release branches, see [prereleases][prereleases]       |
-| `breaking`      | `major`                                 | bump of a breaking change: `major`, `minor` or `patch` |
-| `changelog`     | `CHANGELOG.md`, title `# Changelog`     | changelog file and its first line, `false` disables it |
-| `floating-tags` | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`  |
-| `release-gh`    | `true`                                  | create a GitHub release with the release notes         |
-| `rules`         | none                                    | version bump by scope (and type), for the rare case    |
-| `tag-format`    | `v${version}`                           | git tag format, `${version}` for bare tags             |
-| `types`         | [built-in defaults](#built-in-defaults) | commit type -> version bump and release notes section  |
+| key                          | default                                 | purpose                                                                         |
+|------------------------------|-----------------------------------------|---------------------------------------------------------------------------------|
+| `branches`                   | `N.x.x`, `main`, `next` as `beta`       | release branches, see [prereleases][prereleases]                                |
+| `breaking`                   | `major`                                 | bump of a breaking change: `major`, `minor` or `patch`                          |
+| `changelog`                  | `CHANGELOG.md`, title `# Changelog`     | changelog file and its first line, `false` disables it                          |
+| `floating-tags`              | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`                           |
+| `release-gh`                 | `true`                                  | create a GitHub release with the release notes                                  |
+| `rules`                      | none                                    | version bump by scope (and type), for the rare case                             |
+| `tag-format`                 | `v${version}`                           | git tag format, `${version}` for bare tags                                      |
+| `types`                      | [built-in defaults](#built-in-defaults) | commit type -> version bump and release notes section                           |
+| `update-version-in-manifest` | `true`                                  | update the version in `pom.xml`, `package.json`, `pyproject.toml` and `uv.lock` |
 
 A key that is not in the schema fails the release: a typo must not fall back to a default silently
 
@@ -135,6 +136,7 @@ types:
   test:     { release: patch, section: Miscellaneous }
   ci:       { release: patch, section: Miscellaneous }
   style:    { release: patch, section: Miscellaneous }
+update-version-in-manifest: true
 ```
 
 Sections appear in the release notes in the order of `types`, "BREAKING CHANGES" first.
