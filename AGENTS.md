@@ -42,6 +42,13 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
   (or `mycompany/gha-release`), not agilecustoms internals
 - a high-level rule (best-practices.md, authorization.md, README) and a specific doc must agree: fix both or neither
 
+## Action versions
+
+`action.yml` pins every action it uses to an exact version (`agilecustoms/release-gen@v6.0.0`, not `@v6`
+or a branch): a release of this action is reproducible, and a release of a dependency never changes it.
+A bump is an explicit commit (`build(deps):`). The one floating pin allowed is `@beta`, on `next` only,
+while a prerelease of a dependency is being tested (ex: `release-gen@beta` before its 6.0.0)
+
 ## Development
 
 `make lint` (actionlint on workflows, shellcheck on `scripts/*.sh`), all targets are in [Makefile](Makefile).

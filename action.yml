@@ -236,7 +236,7 @@ runs:
     - name: Release generation
       id: release_gen
       if: inputs.dev-release != 'true'
-      uses: agilecustoms/release-gen@beta
+      uses: agilecustoms/release-gen@v6.0.0
       env: # job token (read is enough) for git ls-remote in a private repo, even if checkout didn't persist credentials
         GITHUB_TOKEN: ${{ github.token }}
       with:
