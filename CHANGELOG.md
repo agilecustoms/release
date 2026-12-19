@@ -1,5 +1,31 @@
 # Changelog
 
+## [6.4.0](https://github.com/agilecustoms/release/compare/v6.3.2...v6.4.0) (2026-12-19)
+
+### Features
+
+* config and dry-run inputs, .release.yml configuration, six inputs deprecated ([f7e2932](https://github.com/agilecustoms/release/commit/f7e2932eb11ea22ceddc5df829cd69f210c83686))
+
+### Build System
+
+* .release.yml replaces .releaserc.json, release@beta ([90a0e67](https://github.com/agilecustoms/release/commit/90a0e671e18e0805d54251e2eedc121c05f5a1d4))
+* **deps:** release-gen 6.0.0 pinned exactly, rule: exact versions of all actions (beta only on next while testing) ([e2cc120](https://github.com/agilecustoms/release/commit/e2cc12082b4009270e50909d38e3616e01936691))
+* Release job runs on next too, beta prereleases with the channel tag beta ([b5479a0](https://github.com/agilecustoms/release/commit/b5479a0fa238d4a5ccea23724c04e2d77c5a8cbc))
+* trigger the release of 6.4.0, the merge of next was a fast-forward onto a [skip ci] commit ([88c10d2](https://github.com/agilecustoms/release/commit/88c10d2cfa6573e1bb19e434bfa5f2dde40b1550))
+* trigger the release of 6.4.0, the previous commit message quoted the skip-ci marker ([96cb428](https://github.com/agilecustoms/release/commit/96cb42823c0bc81882307b18acb0cc2bdef661cc))
+
+### Documentation
+
+* .release.yml configuration format replaces .releaserc.json and semantic-release inputs ([41de5f3](https://github.com/agilecustoms/release/commit/41de5f34fa390b29576adf2d61c6883761092bcb))
+* built-in defaults as .release.yml, types merged per field, build section is Build System, which type to use ([d46b114](https://github.com/agilecustoms/release/commit/d46b11461190cc436c404a66a510bfe39cbc7e53))
+* deprecated inputs, prerelease channel defaults to the branch name, maintenance branches by name ([eb3d9c3](https://github.com/agilecustoms/release/commit/eb3d9c347c8d438e1a7f9f9e2d48df22ff4eaa59))
+* explicit prerelease version gets only the channel tag, no floating versions ([af37bf5](https://github.com/agilecustoms/release/commit/af37bf5f56346284acdd91a5fecb34b1968c14e0))
+
+### Miscellaneous
+
+* use release-gen beta channel on the next branch to test release-gen v6 (own implementation, no semantic-release) ([3eab17d](https://github.com/agilecustoms/release/commit/3eab17d47526fa955c48b0e175fec42694722a40))
+
+
 ## [6.4.0-beta.3](https://github.com/agilecustoms/release/compare/v6.4.0-beta.2...v6.4.0-beta.3) (2026-12-19)
 
 ### Build System
