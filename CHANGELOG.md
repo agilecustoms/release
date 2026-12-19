@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0-beta.2](https://github.com/agilecustoms/release/compare/v7.0.0-beta.1...v7.0.0-beta.2) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* no Node 24 setup, npm steps use the Node of the job
+
+### Features
+
+* no Node 24 setup, npm steps use the Node of the job ([f446551](https://github.com/agilecustoms/release/commit/f44655187cad06fd118abc6717c79f901094770b))
+
+
 ## [7.0.0-beta.1](https://github.com/agilecustoms/release/compare/v6.4.1-beta.1...v7.0.0-beta.1) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
