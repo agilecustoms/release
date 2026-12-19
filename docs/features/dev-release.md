@@ -99,7 +99,7 @@ These are only parameters respected by dev-release:
 `aws-account`, `aws-ecr`, `aws-region`, `aws-role`, `aws-s3-bucket`, `aws-s3-dir`, `dev-branch-prefix`,
 `gcp-artifact-repository`, `gcp-project`, `gcp-region`, `gcp-service-account`, `gcp-workload-identity-provider`
 
-There is no error if `dev-release` used with incompatible parameter (like `tag-format` or `floating-tags`).
+There is no error if `dev-release` used with incompatible parameter (like `version-bump` or `release-gh`).
 General principle: ignore unused parameters,
 so that you can have one [corporate gha wrapper](../best-practices.md#company-specific-gha-release-wrapper)
 for `agilecustoms/release`

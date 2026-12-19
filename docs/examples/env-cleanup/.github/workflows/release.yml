@@ -10,9 +10,6 @@ on:
       environment:
         required: false
         type: string
-      release-channel:
-        required: false
-        type: string
       version:
         required: false
         type: string
@@ -55,7 +52,6 @@ jobs:
           aws-region: us-east-1
           aws-role: 'ci/publisher'
           dev-release: ${{ inputs.dev-release }}
-          release-channel: ${{ inputs.release-channel }}
           version: ${{ inputs.version }}
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

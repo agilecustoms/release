@@ -17,18 +17,11 @@ _Note: all examples use shared patterns: two workflows: Build and Release
 
 Example: [terraform-aws-ci-builder](https://github.com/agilecustoms/terraform-aws-ci-builder)
 
-[build.yml](https://github.com/agilecustoms/terraform-aws-ci-builder/blob/main/.github/workflows/build.yml)
+[.release.yml](https://github.com/agilecustoms/terraform-aws-ci-builder/blob/main/.release.yml)
 ```yaml
-jobs:
-  # ...
-  Release:
-    # ...
-    steps:
-      # ...
-      - name: Release
-        uses: agilecustoms/release@v6
-        with:
-          floating-tags: false
+branches:
+  - main
+floating-tags: false
 ```
 When publish in Terraform registry you can't use floating tags (`latest`, `1`, `1.2`).
 For corporate terraform modules hosted in private GH repos you still can use floating tags

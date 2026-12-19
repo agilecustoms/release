@@ -28,7 +28,7 @@ git tags are prefixed (`v1.1.11`, `v1.1`), while Docker tags and S3 dirs are alw
 | `1.x.x` | 1.5.5   | 1.x.x   | ⇒ | _1.6.0_  | `1.6.0`, `1.6`, `1`            | `1.6.0`, `1.6`, `1`, `1.x.x` | 1.x.x   |
 | `1.x.x` | 1.5.5   | support | ⇒ | _1.6.0_  | `1.6.0`, `1.6`, `1`, `support` | _same_                       | support |
 | `main`  | 2.2.2   |         | ⇒ | _2.3.0_  | `2.3.0`, `2.3`, `2`, `latest`  | _same_                       | latest  |
-| `main`  | 2.2.2   | _false_ | ⇒ | _2.3.0_  | `2.3.0`, `2.3`, `2`            | _same_                       | main    |
+| `main`  | 2.2.2   | _false_ | ⇒ | _2.3.0_  | `2.3.0`, `2.3`, `2`            | _same_                       | latest  |
 | `main`  | 2.2.2   | main    | ⇒ | _2.3.0_  | `2.3.0`, `2.3`, `2`            | `2.3.0`, `2.3`, `2`, `main`  | main    |
 | `main`  | 2.2.2   | release | ⇒ | _2.3.0_  | `2.3.0`, `2.3`, `2`, `release` | _same_                       | release |
 
@@ -49,9 +49,8 @@ Rules:
 For all configuration options, see [configuration](../configuration.md)
 
 There are three [version generation](./version-generation.md) modes.
-Modes "conventional commits" and "version bump" take configuration from file `.release.yml`.
-You can configure a release channel there as `channel` property in `branches` section.
-For version generation mode "explicit version" use GH action input `release-channel`
+All of them take the release channel from file `.release.yml` (or input `config`):
+property `channel` of the branch in `branches` section
 
 Example of `.release.yml` for a table above:
 ```yaml

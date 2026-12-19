@@ -11,7 +11,6 @@ Next:
 - input `version-bump` to take two more options: `minor` and `patch`.
   Requires custom conventional-commits config with custom minor/patch triggers to "ignore" accidental `fix:`,
   `feat:` and `BREAKING CHANGE:` commits
-- ensure `release-channel` is respected together with conventional commits and `version-bump`
 - customizable publish path (S3 path, ECR repository): renaming a repo should not break existing artifacts in S3/ECR
 - publish artifacts in GitHub release
 - clear error message for malformed configuration

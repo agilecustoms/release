@@ -11,18 +11,14 @@ inputs:
       types:
         perf: false
         deps: { release: patch, section: Dependencies }
+      tag-format: ${version}
   dev-branch-prefix:
     required: false
     default: 'feature/'
   dev-release:
     required: false
     default: 'false'
-  floating-tags:
-    required: false
-    default: 'true'
   pre-publish-script:
-    required: false
-  release-channel:
     required: false
   release-gh:
     required: false
@@ -30,9 +26,6 @@ inputs:
   summary:
     required: false
     default: '### Released ${version} :pushpin:'
-  tag-format:
-    required: false
-    default: '${version}'
   version:
     required: false
   version-bump:
@@ -57,12 +50,9 @@ runs:
         aws-ecr: ${{ inputs.aws-ecr }}
         dev-branch-prefix: ${{ inputs.dev-branch-prefix }}
         dev-release: ${{ inputs.dev-release }}
-        floating-tags: ${{ inputs.floating-tags }}
         pre-publish-script: ${{ inputs.pre-publish-script }}
-        release-channel: ${{ inputs.release-channel }}
         release-gh: ${{ inputs.release-gh }}
         summary: ${{ inputs.summary }}
-        tag-format: ${{ inputs.tag-format }}
         version: ${{ inputs.version }}
         version-bump: ${{ inputs.version-bump }}
 

@@ -14,7 +14,7 @@ There are three modes to generate the next version:
 | update CHANGELOG.md  | ✅                   | ⚠️           | ❌️               |
 | GH release           | ✅                   | ⚠️           | ❌️               |
 | floating tags        | ✅                   | ✅           | ✅               |
-| release channel      | ✅                   | ✅           | ⚠️               |
+| release channel      | ✅                   | ✅           | ✅               |
 | prerelease           | ✅                   | ⚠️           | ⚠️               |
 | maintenance releases | ✅                   | ✅           | ⚠️               |
 
@@ -55,8 +55,7 @@ This can be helpful in the following cases:
 - (rare, typically not recommended) you want to re-release an existing version
 
 ⚠️ Notes:
-- "explicit version" takes a release channel from `release-channel` input parameter
-("conventional commits" and "version bump" take it from `.release.yml` file)
+- the branch must be one of `branches` in `.release.yml`, the release channel comes from there as in other modes
 - it is possible to do prerelease and maintenance releases in "explicit version",
 but `agilecustoms/release` action does not provide any assistance/guardrails
 - a version with a prerelease suffix (`2.0.0-beta.1`) gets no floating versions, only the channel tag

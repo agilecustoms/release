@@ -115,19 +115,16 @@ _There are no required inputs. The action only controls that the combination of 
 | aws-role                       |                   | AWS IAM role to assume to publish, e.g., `ci/publisher`        |
 | aws-s3-bucket                  |                   | AWS S3 bucket to upload artifacts to                           |
 | aws-s3-dir                     |                   | S3 bucket directory to upload artifacts to, see details        |
-| changelog-file                 | CHANGELOG.md      | Deprecated: changelog path, `''` disables it, see details      |
-| changelog-title                | # Changelog       | Deprecated: title of the changelog (first line), see details   |
 | config                         |                   | Release configuration as YAML, see details                     |
 | dev-branch-prefix              | feature/          | Required branch prefix for dev-releases, see details           |
 | dev-release                    | false             | Temporary named release for dev testing, see details           |
 | dry-run                        | false             | Print the next version and notes, publish nothing, see details |
-| floating-tags                  | true              | Deprecated: release `1.2.4` also as `1.2`, `1`, `latest`       |
 | gcp-artifact-repository        |                   | Artifact Registry repo to push docker image to, e.g. `my-repo` |
 | gcp-project                    |                   | Google Cloud project to publish artifacts to                   |
 | gcp-region                     |                   | Region of Artifact Registry repository, e.g. `us-east1`        |
 | gcp-service-account            |                   | Service account short name to impersonate, e.g. `ci-publisher` |
 | gcp-workload-identity-provider |                   | Workload Identity Provider full name, see details              |
-| github-token                   |                   | PAT to push, replaces deprecated env variable `GH_TOKEN`       |
+| github-token                   |                   | PAT to push, instead of a GitHub App, [details][authorization] |
 | java-cache                     | maven             | Maven dependency cache, empty string `""` disables it          |
 | java-cache-dependency-path     | **/pom.xml        | Files hashed into the Maven cache key                          |
 | java-cache-key                 | default           | Name of the Maven cache to restore, see details                |
@@ -137,22 +134,13 @@ _There are no required inputs. The action only controls that the combination of 
 | npm-visibility                 | public            | With `npm-publish`: `public` or `private` (not tested yet)     |
 | pre-publish-script             |                   | Script to update version in custom files, see details          |
 | python-version                 | 3.13              | Python version. Not in use right now                           |
-| release-branches               |                   | Deprecated: semantic-release branches, use `config`            |
-| release-channel                |                   | Channel when `version` is set explicitly, see details          |
 | release-gh                     | true              | If true, create a GitHub release                               |
-| release-plugins                |                   | Deprecated: semantic-release plugins, use `config`             |
 | summary                        | (see description) | Text to print in step summary, see details                     |
-| tag-format                     | v${version}       | Deprecated: git tag format, see details                        |
 | update-version-in-manifest     | true              | Update version in pom.xml, package.json, pyproject.toml        |
 | version                        |                   | Explicit version instead of auto-generation, see details       |
 | version-bump                   |                   | Bump version w/o conventional commits, see details             |
 
 Details:
-- deprecated inputs are removed in v7, see [configuration](./docs/configuration.md#migration-from-releasercjson):
-  - `release-branches` and `release-plugins` (semantic-release format) are replaced by `config`.
-    In 6.x they are still read and the equivalent YAML is printed in the log with a warning
-  - `tag-format`, `floating-tags`, `changelog-file`, `changelog-title` are keys of `.release.yml` and `config`.
-    In 6.x the inputs still win over the file, since they always have a value: set these four by input
 - `aws-account`: AWS account to publish artifacts to. Not needed if there are no artifacts, just a git tag
 - `aws-codeartifact-maven`: Two possible values: build and publish.
   publish - publish maven artifacts to AWS CodeArtifact, build - just access CodeArtifact to update version in pom.xml
@@ -162,8 +150,6 @@ Details:
   Empty string disables enforcement
 - `dev-release`: Allows you to create a temporary named release, mainly for dev testing.
   Implementation is different for all supported artifact types
-- `floating-tags`: When next version to be released is `1.2.4`, then also release `1.2`, `1` and `latest`.
-  Not desired for public terraform modules
 - `gcp-workload-identity-provider`: Workload Identity Provider full name:
   `projects/{number}/locations/global/workloadIdentityPools/{pool}/providers/{id}`
 - `java-cache-key`: Name of the Maven cache to restore (read-only, saved by the build job),
@@ -177,13 +163,8 @@ Details:
   in the repository. Meant for a company wrapper action, see [configuration](./docs/configuration.md)
 - `dry-run`: the next version and the release notes are printed, and nothing is published, committed or tagged.
   Use it in a PR workflow to check a change of `.release.yml`, see [configuration](./docs/configuration.md)
-- `release-channel`: Repeat `.release.yml` `channel` behavior when `version` is set explicitly.
-  See [floating-tags][floating-tags] for details
 - `summary`: Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`.
   Set to an empty string to omit summary generation
-- `tag-format`: Git tag format, default git tag is `v1.0.0` _(default is in code level, not input value)_.
-  Applies only to git tags: version in manifests, S3 path and Docker tag is always bare `1.0.0`.
-  Use `${version}` to remove `v` prefix from git tags
 - `version`: [Explicit version][version-generation-explicit-version]
   to use instead of auto-generation
 - `version-bump`: Allows you to [bump a version][version-generation-version-bump]
@@ -196,14 +177,8 @@ Details:
 | git-tag | Git tag of the release: version with `tag-format` applied, e.g. `v1.2.3`                              |
 | version | Generated (or `version` input) version, bare, e.g. `1.2.3`, same as in manifests, S3 path, Docker tag |
 
-### Environment variables
-
-| Name     | Description                                                                                                                                    |
-|----------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| GH_TOKEN | Deprecated: env variable of the step is visible to all steps of the action. Use inputs `app-*` or `github-token`, see [details][authorization] |
-
-One of `app-client-id` + `app-private-key`, `github-token` or (deprecated) `GH_TOKEN` is required
-to push to a protected branch and create a GitHub release
+One of `app-client-id` + `app-private-key` or `github-token` is required
+to push to a protected branch and create a GitHub release, see [details][authorization]
 
 ## Ecosystem
 

@@ -7,7 +7,7 @@ is described by one YAML schema. The same YAML is accepted from two places:
 - input `config` of `agilecustoms/release`: the same YAML as a string. Meant for a company wrapper action
   that sets defaults for many repositories, see [best practices][best-practices-wrapper]
 
-Decisions that change from run to run stay inputs only: `version`, `version-bump`, `dev-release`, `release-channel`.
+Decisions that change from run to run stay inputs only: `version`, `version-bump`, `dev-release`.
 Everything else that `agilecustoms/release` takes as an input (AWS account, artifact types, Java version...)
 is not part of the schema: it describes how to publish, not how to version
 
@@ -149,14 +149,11 @@ Which type to use:
 
 ## Precedence
 
-Four layers from highest to lowest priority, a key is taken from the highest layer that sets it:
+Three layers from highest to lowest priority, a key is taken from the highest layer that sets it:
 
-1. GH action inputs with the same meaning as a key (`tag-format`, `floating-tags`, `changelog-file`, `changelog-title`).
-   In 6.x they have defaults in `action.yml`, so they always win: set these four by input.
-   v7 removes the inputs, then their keys in `.release.yml` take effect
-2. file `.release.yml` of the repository
-3. input `config` (the company defaults of a wrapper action)
-4. built-in defaults
+1. file `.release.yml` of the repository
+2. input `config` (the company defaults of a wrapper action)
+3. built-in defaults
 
 Exception: `types` is merged per type and per field across the layers, so a repository adds or changes one type,
 even one field of it, w/o repeating the table (`<type>: false` removes a type set by a lower layer)
@@ -167,21 +164,8 @@ committed or tagged: use it in a PR workflow to check a configuration change
 
 ## Migration from .releaserc.json
 
-Before 6.4 the configuration was a subset of semantic-release: `.releaserc.json` and inputs `release-branches`,
-`release-plugins`. In 6.x both are still read, converted and printed as the equivalent `.release.yml` in the log
-and the step summary, with a deprecation warning: copy it into the repository (or the wrapper's `config` input).
-v7 removes the old format, these two inputs and the four inputs of the [precedence](#precedence) list:
-each fails the release with a hint while still set
-
-| semantic-release                                         | `.release.yml`                                         |
-|----------------------------------------------------------|--------------------------------------------------------|
-| `branches`                                               | `branches`, same shape                                 |
-| `tagFormat`                                              | `tag-format`                                           |
-| `commit-analyzer` `releaseRules` by `type`               | `types.<type>.release`                                 |
-| `releaseRules` with `scope` (or other fields)            | `rules`                                                |
-| `release-notes-generator` `presetConfig.types`           | `types.<type>.section`, `hidden: true` -> `false`      |
-| `repositoryUrl`                                          | dropped: the `origin` remote                           |
-| `preset`, `linkCompare`, `linkReferences`, other plugins | dropped: `conventionalcommits` and GitHub links always |
+Before 6.4 the configuration was a subset of semantic-release (`.releaserc.json` and inputs),
+see [migration from .releaserc.json](./migration-releaserc.md)
 
 [best-practices-wrapper]: ./best-practices.md#company-specific-gha-release-wrapper
 [conventional-commits]: ./features/conventional-commits.md

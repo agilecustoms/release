@@ -206,7 +206,6 @@ jobs:
 You have a choice **how to pass this PAT**:
 
 Option 1 (recommended): pass PAT in `agilecustoms/release` input `github-token`
-(deprecated: env variable `GH_TOKEN`)
 ```yaml
 - name: Release
   uses: agilecustoms/release@v6

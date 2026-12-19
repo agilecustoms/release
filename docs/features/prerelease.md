@@ -3,7 +3,7 @@
 _This document assumes you use [version generation](./version-generation.md) mode "conventional commits"
 or "version bump".
 "explicit version" does not provide any help with respect to prerelease versions:
-a version with a prerelease suffix gets a channel tag from the `release-channel` input (no floating versions),
+a version with a prerelease suffix gets no floating versions, only the channel tag of the branch,
 and the prerelease sequence is not tracked_
 
 Prereleases allow to evolve a version `-alpha.1..N` → `-beta.1..N` → `-rc.1..N` while staying in the same branch!
