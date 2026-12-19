@@ -195,12 +195,6 @@ runs:
 
 ## Phase 2 - Release generation
 
-    # the default Node is still 20, while release-gen uses Node 24 (can downgrade to 22 if needed)
-    - name: Set up Node
-      uses: actions/setup-node@v7
-      with:
-        node-version: 24
-
     # CWD is /home/runner/work/release/release
     # generate a new version, release notes (available in file outputs.notes_file) and also update the changelog file
     - name: Release generation
