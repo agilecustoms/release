@@ -175,19 +175,19 @@ runs:
     # generate a new version, release notes (available in file outputs.notes_file) and also update the changelog file
     - name: Release generation
       id: release_gen
-      if: inputs.dev-release != 'true'
       uses: agilecustoms/release-gen@beta
       env: # job token (read is enough) for git ls-remote in a private repo, even if checkout didn't persist credentials
         GITHUB_TOKEN: ${{ github.token }}
       with:
         config: ${{ inputs.config }}
+        dev_release: ${{ inputs.dev-release }} # only the configuration, the version comes from the branch
         dry_run: ${{ inputs.dry-run }}
         version: ${{ inputs.version }}
         version_bump: ${{ inputs.version-bump }}
 
     # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
     - name: Validate GH token
-      if: steps.release_gen.outputs.release_gh == 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
+      if: fromJSON(steps.release_gen.outputs.config)['release-gh'] && inputs.dev-release != 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
       shell: bash
       run: |
         echo "Error: app-client-id/app-private-key or github-token is required to create GH release (release-gh: true)" >&2; exit 1
@@ -392,7 +392,7 @@ runs:
 
     # standard --generate-notes just add one line "**Full Changelog**: https://github.com/agilecustoms/{repo}/compare/v0.1.3...v0.1.4"
     - name: GitHub Release
-      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && steps.release_gen.outputs.release_gh == 'true' && steps.release_gen.outputs.notes_tmp_file)
+      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && fromJSON(steps.release_gen.outputs.config)['release-gh'] && steps.release_gen.outputs.notes_tmp_file)
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
