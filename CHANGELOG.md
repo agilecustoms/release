@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.0-beta.3](https://github.com/agilecustoms/release/compare/v6.4.0-beta.2...v6.4.0-beta.3) (2026-12-19)
+
+### Build System
+
+* **deps:** release-gen 6.0.0 pinned exactly, rule: exact versions of all actions (beta only on next while testing) ([5d30b89](https://github.com/agilecustoms/release/commit/5d30b89aa8b175730b06abd7e15b5f7c7dd2b6c4))
+
+
 ## [6.4.0-beta.2](https://github.com/agilecustoms/release/compare/v6.4.0-beta.1...v6.4.0-beta.2) (2026-12-18)
 
 ### Build System
