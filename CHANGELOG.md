@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.0.0-beta.17](https://github.com/agilecustoms/release/compare/v7.0.0-beta.16...v7.0.0-beta.17) (2026-12-20)
+
+### Bug Fixes
+
+* long release notes test, pass the notes as a file (Linux limits one env variable to 128 KB) ([53d7147](https://github.com/agilecustoms/release/commit/53d71475fe04aee9de0381695bf96232e6d4b4ca))
+* release notes over the GitHub limit (125000 characters) failed the GitHub release ([0b830c6](https://github.com/agilecustoms/release/commit/0b830c64e5b57566c9996b2951ee7129d4ff65d2))
+
+
 ## [7.0.0-beta.16](https://github.com/agilecustoms/release/compare/v7.0.0-beta.15...v7.0.0-beta.16) (2026-12-20)
 
 ### Bug Fixes
