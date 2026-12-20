@@ -29,10 +29,10 @@ expect() { # name, actual, expected
 }
 
 # gh_release <latest release> <git tag> <prerelease>: prints the 'gh release create' call
-# of notes.md in $STUB_DIR (default: one line, $NOTES sets the content)
+# of notes.md in $STUB_DIR (one line, or a copy of the file $NOTES: Linux limits one env variable to 128 KB)
 gh_release() {
   : > "$STUB_LOG"
-  printf '%s\n' "${NOTES:-* fix: a}" > "$STUB_DIR/notes.md"
+  if [ -n "${NOTES:-}" ]; then cp "$NOTES" "$STUB_DIR/notes.md"; else echo "* fix: a" > "$STUB_DIR/notes.md"; fi
   (cd "$STUB_DIR" && STUB_LATEST=$1 GIT_TAG=$2 PRERELEASE=$3 NOTES_FILE=notes.md PATH="$STUB_DIR:$PATH" \
     GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=org/app bash "$ROOT/scripts/gh-release.sh" > /dev/null)
   grep "^gh release create" "$STUB_LOG"
@@ -52,8 +52,10 @@ gh_release '' v1.0.0 false > /dev/null
 expect "gh-release: short notes are sent as is" "$(cat "$STUB_NOTES")" "* fix: a"
 
 # 5000 commits since the last release: ~175 KB of notes (release-test X84), multibyte characters
-NOTES=$(for i in $(seq 1 5000); do echo "* chore: commit $i — ünïcödé ([abc1234](https://github.com/org/app/commit/abc1234))"; done)
-NOTES="$NOTES" gh_release v1.2.3 v1.2.4 false > /dev/null
+for i in $(seq 1 5000); do
+  echo "* chore: commit $i — ünïcödé ([abc1234](https://github.com/org/app/commit/abc1234))"
+done > "$STUB_DIR/long.md"
+NOTES="$STUB_DIR/long.md" gh_release v1.2.3 v1.2.4 false > /dev/null
 sent_bytes=$(wc -c < "$STUB_NOTES")
 expect "gh-release: long notes are cut under the GitHub limit (release-test X84)" \
   "$([ "$sent_bytes" -le 125000 ] && [ "$sent_bytes" -gt 110000 ] && echo yes)" "yes"
