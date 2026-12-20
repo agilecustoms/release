@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.24](https://github.com/agilecustoms/release/compare/v7.0.0-beta.23...v7.0.0-beta.24) (2026-12-20)
+
+### Build System
+
+* **deps:** bump publish-s3 to v2.2.28 ([53aa3c5](https://github.com/agilecustoms/release/commit/53aa3c5e69e8338f86267f0aaf0435e9c5cd1ebd))
+
+
 ## [7.0.0-beta.23](https://github.com/agilecustoms/release/compare/v7.0.0-beta.22...v7.0.0-beta.23) (2026-12-20)
 
 ### Bug Fixes
