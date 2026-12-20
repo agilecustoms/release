@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.10](https://github.com/agilecustoms/release/compare/v7.0.0-beta.9...v7.0.0-beta.10) (2026-12-20)
+
+### Bug Fixes
+
+* a maintenance release is not marked latest on GitHub ([3215b1f](https://github.com/agilecustoms/release/commit/3215b1fa4bfdcdb6440fd2f08d26054dd1c25869))
+
+
 ## [7.0.0-beta.9](https://github.com/agilecustoms/release/compare/v7.0.0-beta.8...v7.0.0-beta.9) (2026-12-20)
 
 ### Features
