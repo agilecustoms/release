@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.12](https://github.com/agilecustoms/release/compare/v7.0.0-beta.11...v7.0.0-beta.12) (2026-12-20)
+
+### Bug Fixes
+
+* clear error for pom.xml w/o mvnw on a runner w/o Maven (ubuntu-slim) ([7bc70b9](https://github.com/agilecustoms/release/commit/7bc70b9e32354e5aa79e4467646a32d86320fb39))
+
+
 ## [7.0.0-beta.11](https://github.com/agilecustoms/release/compare/v7.0.0-beta.10...v7.0.0-beta.11) (2026-12-20)
 
 ### Bug Fixes
