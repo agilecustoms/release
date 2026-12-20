@@ -135,8 +135,8 @@ runs:
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
-        private-key: ${{ inputs.app-private-key }}
         permission-contents: write
+        private-key: ${{ inputs.app-private-key }}
 
 ## Phase 1.3 - Validate the rest of inputs, infer defaults
 
@@ -144,20 +144,20 @@ runs:
       id: init
       shell: bash
       env:
-        VERSION: ${{ inputs.version }}
-        DEV_RELEASE: ${{ inputs.dev-release }}
         AWS_ACCOUNT: ${{ inputs.aws-account }}
+        AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
+        AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
+        AWS_ECR: ${{ inputs.aws-ecr }}
         AWS_REGION: ${{ inputs.aws-region }}
         AWS_ROLE: ${{ inputs.aws-role }}
-        AWS_ECR: ${{ inputs.aws-ecr }}
-        AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
-        AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
         AWS_S3_BUCKET: ${{ inputs.aws-s3-bucket }}
+        DEV_RELEASE: ${{ inputs.dev-release }}
         GCP_ARTIFACT_REPOSITORY: ${{ inputs.gcp-artifact-repository }}
         GCP_PROJECT: ${{ inputs.gcp-project }}
         GCP_REGION: ${{ inputs.gcp-region }}
         GCP_SERVICE_ACCOUNT: ${{ inputs.gcp-service-account }}
         GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ inputs.gcp-workload-identity-provider }}
+        VERSION: ${{ inputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/init.sh"
 
 ## Phase 2 - Release generation
@@ -202,9 +202,9 @@ runs:
       shell: bash
       env:
         DEV_RELEASE: ${{ inputs.dev-release }}
-        GEN_VERSION: ${{ steps.release_gen.outputs.version }}
         GEN_GIT_TAGS: ${{ steps.release_gen.outputs.git_tags }}
         GEN_TAGS: ${{ steps.release_gen.outputs.tags }}
+        GEN_VERSION: ${{ steps.release_gen.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/version.sh"
 
 ## Phase 3.1 - Log in AWS
@@ -334,19 +334,19 @@ runs:
       if: inputs.dry-run != 'true' && (inputs.aws-ecr == 'true')
       shell: bash
       env:
-        SERVICE: ${{ steps.init.outputs.service }}
-        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-        TAGS: ${{ steps.version.outputs.tags }}
         DEV_RELEASE: ${{ inputs.dev-release }}
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        SERVICE: ${{ steps.init.outputs.service }}
+        TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/ecr-push.sh"
 
     - name: Push Docker image in Google Artifact Registry
       if: inputs.dry-run != 'true' && (inputs.gcp-artifact-repository)
       shell: bash
       env:
-        SERVICE: ${{ steps.init.outputs.service }}
-        GCP_ARTIFACT_REGISTRY: ${{ steps.init.outputs.gcp_artifact_registry }}
         GCP_ACCESS_TOKEN: ${{ steps.login-gcp.outputs.access_token }}
+        GCP_ARTIFACT_REGISTRY: ${{ steps.init.outputs.gcp_artifact_registry }}
+        SERVICE: ${{ steps.init.outputs.service }}
         TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/gar-push.sh"
 
@@ -383,14 +383,14 @@ runs:
       if: inputs.dry-run != 'true' && (inputs.dev-release != 'true')
       shell: bash
       env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         CHANGELOG_FILE: ${{ steps.release_gen.outputs.changelog_file }}
+        CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         GIT_TAGS: ${{ steps.version.outputs.git_tags }}
-        VERSION: ${{ inputs.version }}
         PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
-        CHANNEL: ${{ steps.release_gen.outputs.channel }}
         SERVICE: ${{ steps.init.outputs.service }}
+        VERSION: ${{ inputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/git-push.sh"
 
 ## Phase 7 - GitHub Release
@@ -401,9 +401,9 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
-        PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         NOTES_FILE: ${{ steps.release_gen.outputs.notes_tmp_file }}
+        PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
       run: bash "$GITHUB_ACTION_PATH/scripts/gh-release.sh"
 
 ## Phase 8 - Print summary
