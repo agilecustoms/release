@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.25](https://github.com/agilecustoms/release/compare/v7.0.0-beta.24...v7.0.0-beta.25) (2026-12-20)
+
+### Bug Fixes
+
+* branch moved during a release that published to npm or CodeArtifact: say the newer run fails, release the next version ([30a85a0](https://github.com/agilecustoms/release/commit/30a85a04257762117036c0d625d0ee78478c4db0))
+
+
 ## [7.0.0-beta.24](https://github.com/agilecustoms/release/compare/v7.0.0-beta.23...v7.0.0-beta.24) (2026-12-20)
 
 ### Build System
