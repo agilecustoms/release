@@ -165,10 +165,11 @@ Details:
 
 ### Outputs
 
-| Name    | Description                                                                                           |
-|---------|-------------------------------------------------------------------------------------------------------|
-| git-tag | Git tag of the release: version with `tag-format` applied, e.g. `v1.2.3`                              |
-| version | Generated (or `version` input) version, bare, e.g. `1.2.3`, same as in manifests, S3 path, Docker tag |
+| Name       | Description                                                                                           |
+|------------|-------------------------------------------------------------------------------------------------------|
+| git-tag    | Git tag of the release: version with `tag-format` applied, e.g. `v1.2.3`                              |
+| prerelease | `true` for a release from a [prerelease][prereleases] branch (e.g. `1.2.3-beta.1`), else `false`      |
+| version    | Generated (or `version` input) version, bare, e.g. `1.2.3`, same as in manifests, S3 path, Docker tag |
 
 One of `app-client-id` + `app-private-key` or `github-token` is required
 to push to a protected branch and create a GitHub release, see [details][authorization]

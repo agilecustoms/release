@@ -220,9 +220,11 @@ jobs:
         env:
           VERSION: ${{ steps.test1.outputs.version }}
           GIT_TAG: ${{ steps.test1.outputs.git-tag }}
+          PRERELEASE: ${{ steps.test1.outputs.prerelease }}
         run: |
           set -x
           [[ "$VERSION" == "1.0.0" ]]
+          [[ "$PRERELEASE" == "false" ]]
           [[ "$GIT_TAG" == "v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "latest v1 v1.0 v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.0 [skip ci]" ]]
@@ -504,9 +506,11 @@ jobs:
       - name: Test 1. Verify version, tags, git notes and package.json
         env:
           VERSION: ${{ steps.test1.outputs.version }}
+          PRERELEASE: ${{ steps.test1.outputs.prerelease }}
         run: |
           set -x
           [[ "$VERSION" == "1.0.0-alpha.1" ]]
+          [[ "$PRERELEASE" == "true" ]]
           [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "beta v1.0.0-alpha.1" ]]
           head=$(git -C "$ORIGIN" rev-parse "$BRANCH")
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.1)" == "$head" ]]

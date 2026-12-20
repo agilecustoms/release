@@ -437,6 +437,9 @@ outputs:
   git-tag:
     description: "Git tag of the release: version with tag-format applied (e.g. 'v1.2.3')"
     value: ${{ steps.version.outputs.git_tag }}
+  prerelease:
+    description: "'true' for a release from a prerelease branch (e.g. '1.2.3-beta.1'), else 'false'"
+    value: ${{ steps.release_gen.outputs.prerelease }}
   version:
     description: "Newly released version, bare (e.g. '1.2.3'), same as in manifests, S3 path and Docker tag"
     value: ${{ steps.version.outputs.version }}
