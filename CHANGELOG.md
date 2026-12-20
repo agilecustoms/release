@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.20](https://github.com/agilecustoms/release/compare/v7.0.0-beta.19...v7.0.0-beta.20) (2026-12-20)
+
+### Bug Fixes
+
+* npm-publish with update-version-in-manifest false published an old version, now fails fast ([6672f8f](https://github.com/agilecustoms/release/commit/6672f8fe805a1eb231e0daef96e8b4134464f82c))
+
+
 ## [7.0.0-beta.19](https://github.com/agilecustoms/release/compare/v7.0.0-beta.18...v7.0.0-beta.19) (2026-12-20)
 
 ### Documentation
