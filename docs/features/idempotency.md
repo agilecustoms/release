@@ -13,7 +13,12 @@ Failures happen. What to do if a release action fails?
 4. Prepare
     1. update version in `package.json` (npm), `pom.xml` (maven), `pyproject.toml` (Python)
     2. run a custom script to update arbitrary files
-5. **Publish artifacts** (currently AWS S3/ECR/CodeArtifact, Google Artifact Registry, npm)
+5. **Publish artifacts**, in this order:
+    1. npm
+    2. AWS CodeArtifact (Maven)
+    3. AWS S3
+    4. AWS ECR
+    5. Google Artifact Registry
 6. **Git push**
     1. commit changes from step 4
     2. add version tag, move floating tags
@@ -26,7 +31,9 @@ Failure on early steps (1-4) is not critical, just fix the issue and re-run the 
 Then there are three **modify** operations and their consequences/remediation in case of failure:
 
 **Publish artifacts** goes first as it is the most complex (highest chances to fail).
-It is _idempotent_, so if a later step fails, it is safe to re-run "Publish artifacts".<br>
+It is _idempotent_, so if a later step fails, it is safe to re-run "Publish artifacts".
+npm and CodeArtifact go first: they never take a version twice, so their failures (often permissions)
+come before S3, ECR and Artifact Registry, which a re-run overwrites.<br>
 _Note: some publish commands are not idempotent (npm publish),
 so as workaround they just swallow 'same version already exists' type of errors
 if it is not the first workflow run (use `${{ github.run_attempt }}`)_

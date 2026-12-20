@@ -324,6 +324,28 @@ runs:
 
 ## Phase 5 - Publish artifacts
 
+    # npm and CodeArtifact Maven first: they never take a version twice (a new commit can't publish it again),
+    # so their failures (often permissions) come before S3, ECR and GAR, which a re-run overwrites
+
+    # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
+    # since there is no .npmrc file, do publish in npmjs.com npm registry
+    - name: Publish in npmjs
+      if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
+      shell: bash
+      env:
+        CHANNEL: ${{ steps.release_gen.outputs.channel }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
+
+    # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
+    # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
+    # it does repackage though! (this is for good, bcz pom versions changed)
+    # 'deploy' still runs all earlier phases (validate..verify), so skip checks that already ran in the build job:
+    # checkstyle and enforcer (validate), jacoco (no execution data anyway since tests are skipped)
+    - name: Publish maven to CodeArtifact
+      if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
+
     - name: Publish to S3
       if: inputs.dry-run != 'true' && (steps.init.outputs.aws_s3)
       uses: agilecustoms/publish-s3@v2.2.19
@@ -356,25 +378,6 @@ runs:
         SERVICE: ${{ steps.init.outputs.service }}
         TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/gar-push.sh"
-
-    # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
-    # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
-    # it does repackage though! (this is for good, bcz pom versions changed)
-    # 'deploy' still runs all earlier phases (validate..verify), so skip checks that already ran in the build job:
-    # checkstyle and enforcer (validate), jacoco (no execution data anyway since tests are skipped)
-    - name: Publish maven to CodeArtifact
-      if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
-      shell: bash
-      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
-
-    # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
-    # since there is no .npmrc file, do publish in npmjs.com npm registry
-    - name: Publish in npmjs
-      if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
-      shell: bash
-      env:
-        CHANNEL: ${{ steps.release_gen.outputs.channel }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
 
 ## Phase 6 - Git push
 
