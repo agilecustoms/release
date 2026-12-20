@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.26](https://github.com/agilecustoms/release/compare/v7.0.0-beta.25...v7.0.0-beta.26) (2026-12-20)
+
+### Bug Fixes
+
+* npm on a maintenance branch failed, the channel 1.x.x is not a valid npm label (now release-1.x.x) ([7228689](https://github.com/agilecustoms/release/commit/72286897e68f05560d3674232b77015b182c32f3))
+
+
 ## [7.0.0-beta.25](https://github.com/agilecustoms/release/compare/v7.0.0-beta.24...v7.0.0-beta.25) (2026-12-20)
 
 ### Bug Fixes
