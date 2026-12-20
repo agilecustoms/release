@@ -581,6 +581,42 @@ jobs:
           [[ "$VERSION" == "1.0.0-alpha.3" ]]
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.3)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH")" ]]
 
+
+      # the runner has no git identity: the action sets one, also when there is nothing to commit (git note only)
+      - name: Test 4. Setup commit without type and remove git identity
+        run: |
+          git config --global --unset-all user.name || true
+          git config --global --unset-all user.email || true
+          git config --unset-all user.name
+          git config --unset-all user.email
+          git config user.name && exit 1
+          echo 'notes' > NOTES.md
+          git add NOTES.md
+          git -c user.name="Test User" -c user.email="test@example.com" commit -q -m "add notes"
+          git push -q origin "$BRANCH"
+
+      - name: Test 4. Should bump prerelease with nothing to commit (no changelog entry, no manifest update)
+        id: test4
+        uses: ./action
+        with:
+          config: |
+            ${{ env.CONFIG }}
+            update-version-in-manifest: false
+          summary: ''
+          version-bump: default-patch
+
+      - name: Test 4. Verify no release commit, tags and git note on the pushed commit
+        env:
+          VERSION: ${{ steps.test4.outputs.version }}
+        run: |
+          set -x
+          [[ "$VERSION" == "1.0.0-alpha.4" ]]
+          head=$(git -C "$ORIGIN" rev-parse "$BRANCH")
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "add notes" ]]
+          [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.4)" == "$head" ]]
+          [[ "$(git -C "$ORIGIN" rev-parse beta)" == "$head" ]]
+          grep -q '"beta"' <<< "$(git -C "$ORIGIN" notes --ref semantic-release show "$head")"
+
   # Release commit and push (not version generation):
   # - pre-publish-script changes go into the release commit
   # - release commit and tags are pushed atomically

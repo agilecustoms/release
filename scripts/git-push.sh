@@ -12,10 +12,11 @@ sudo chown -R "$(id -un):$(id -gn)" .
 git add -u
 # one legitime new file is CHANGELOG.md, which is created by release-gen step
 [ -f "$CHANGELOG_FILE" ] && git add "$CHANGELOG_FILE"
+# identity for the release commit and the git note of a prerelease channel (a prerelease may have nothing to commit)
+git config --global user.name "github-actions[bot]"
+git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 if ! git diff --cached --quiet; then
   git status --porcelain
-  git config --global user.name "github-actions[bot]"
-  git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git commit -m "Release version $GIT_TAG [skip ci]"
 else
   echo "No changes to commit."
