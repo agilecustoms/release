@@ -334,6 +334,7 @@ runs:
       shell: bash
       env:
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        VERSION: ${{ steps.version.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
 
     # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
@@ -344,6 +345,8 @@ runs:
     - name: Publish maven to CodeArtifact
       if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
       shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
 
     - name: Publish to S3
@@ -395,9 +398,11 @@ runs:
       env:
         CHANGELOG_FILE: ${{ steps.release_gen.outputs.changelog_file }}
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         GIT_TAGS: ${{ steps.version.outputs.git_tags }}
+        NPM_PUBLISH: ${{ inputs.npm-publish }}
         PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
         SERVICE: ${{ steps.init.outputs.service }}
         VERSION: ${{ inputs.version }}

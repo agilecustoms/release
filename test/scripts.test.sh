@@ -95,4 +95,37 @@ printf '#!/bin/sh\necho "mvn $*"\n' > "$STUB_DIR/bin/mvn"
 chmod +x "$STUB_DIR/bin/mvn"
 expect "mvn: no wrapper: Maven of the runner" "$(mvn_in "$STUB_DIR/plain")" $'mvn -v\nexit 0'
 
+
+# publish <script> <run attempt> <output of the failing npm/mvn stub>: prints the script output and exit code
+publish() {
+  mkdir -p "$STUB_DIR/pub/bin" "$STUB_DIR/pub/dir"
+  for cli in npm mvn; do
+    printf '#!/bin/sh\necho "%s"\nexit 1\n' "$3" > "$STUB_DIR/pub/bin/$cli"
+    chmod +x "$STUB_DIR/pub/bin/$cli"
+  done
+  local code=0 out
+  out=$(cd "$STUB_DIR/pub/dir" && GITHUB_RUN_ATTEMPT=$2 VERSION=1.2.4 CHANNEL=latest PATH="$STUB_DIR/pub/bin:$PATH" \
+    bash "$ROOT/scripts/$1" 2>&1) || code=$?
+  printf '%s\nexit %s\n' "$out" "$code"
+}
+# has <output> <text>: 1 if the output has the text
+has() { grep -cF -- "$2" <<< "$1"; }
+
+NPM_EXISTS="npm error You cannot publish over the previously published versions: 1.2.4."
+out=$(publish npm-publish.sh 1 "$NPM_EXISTS")
+expect "npm-publish: version on npm on the first attempt: hint to release the next version" \
+  "$(has "$out" "::error::1.2.4 is already on npm, published by a release run that failed after it") ${out##*exit }" "1 1"
+out=$(publish npm-publish.sh 2 "$NPM_EXISTS")
+expect "npm-publish: version on npm on a re-run: published by the earlier attempt, ignored (release-test X69)" \
+  "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
+out=$(publish npm-publish.sh 2 "npm error code E403")
+expect "npm-publish: other error on a re-run fails w/o hint" "$(has "$out" "::error::") ${out##*exit }" "0 1"
+
+MVN_EXISTS="[ERROR] Failed to deploy artifacts: status code: 409, reason phrase: Conflict (409)"
+out=$(publish maven-publish.sh 1 "$MVN_EXISTS")
+expect "maven-publish: version in CodeArtifact on the first attempt: hint to release the next version" \
+  "$(has "$out" "::error::1.2.4 is already in CodeArtifact, published by a release run that failed after it") ${out##*exit }" "1 1"
+out=$(publish maven-publish.sh 2 "$MVN_EXISTS")
+expect "maven-publish: version in CodeArtifact on a re-run: ignored" \
+  "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
 [ "$failures" -eq 0 ] || { echo "$failures test(s) failed"; exit 1; }

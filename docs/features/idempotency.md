@@ -38,6 +38,13 @@ _Note: some publish commands are not idempotent (npm publish),
 so as workaround they just swallow 'same version already exists' type of errors
 if it is not the first workflow run (use `${{ github.run_attempt }}`)_
 
+When a release fails after publishing, there are two ways to recover:
+- "Re-run failed jobs" of that run: the same commit, the same version, publishing is repeated
+- a new commit (a fix, or the branch moved during the release): the new run computes the same version
+  (its git tag wasn't pushed), npm and CodeArtifact refuse it, the error says so.
+  Release the next version instead: explicit `version` input (ex: the next patch) or a commit that bumps higher
+  (`feat:` for a minor). S3, ECR and Artifact Registry keep the version w/o git tag, delete it if it matters
+
 **Git push** goes next as it is much simpler and less likely to fail.
 It is _atomic_, but not _idempotent_. If it fails, it is safe to rerun (bcz previous step is _idempotent_)
 
