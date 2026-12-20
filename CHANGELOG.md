@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.21](https://github.com/agilecustoms/release/compare/v7.0.0-beta.20...v7.0.0-beta.21) (2026-12-20)
+
+### Miscellaneous
+
+* publish to npm and CodeArtifact first, their failures come before S3, ECR and GAR ([8928bd5](https://github.com/agilecustoms/release/commit/8928bd599a9e4cc5d3ca3123a82b6166405fcb49))
+
+
 ## [7.0.0-beta.20](https://github.com/agilecustoms/release/compare/v7.0.0-beta.19...v7.0.0-beta.20) (2026-12-20)
 
 ### Bug Fixes
