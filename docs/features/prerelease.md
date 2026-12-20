@@ -94,7 +94,7 @@ Rules:
 - `channel` can be changed (or dropped) only together with `prerelease`, like at `beta` → `rc` step above.
   Previous prerelease is looked up by both channel (stored in git notes) and `prerelease` suffix.
   If only channel changes, previous `beta.N` is not found, so `beta.1` is generated again and the release fails
-  (tag already exists)
+  before anything is published (tag already exists)
 - explicit `channel` gives a floating tag
 
 [floating-tags]: ./floating-tags.md

@@ -703,6 +703,46 @@ jobs:
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "fix: concurrent fix" ]]
           [[ -z "$(git -C "$ORIGIN" tag -l 'v1.0.3')" ]]
 
+
+      # re-run of a successful release: a fresh checkout of the same commit, the version tag already exists
+      - name: Test 5. Setup the origin state, w/o local tags (Test 4 created them before its push failed)
+        run: |
+          git fetch -q origin "$BRANCH"
+          git reset -q --hard FETCH_HEAD
+          git tag -l | xargs -r git tag -d > /dev/null
+
+      - name: Test 5. Release v1.0.3
+        uses: ./action
+        with:
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+
+      - name: Test 5. Setup the state of a re-run (the commit before the release commit, no local tags)
+        run: |
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+          git reset -q --hard HEAD~1
+          git tag -l | xargs -r git tag -d > /dev/null
+
+      - name: Test 5. Should fail before publishing if the version tag already exists
+        id: test5
+        continue-on-error: true
+        uses: ./action
+        with:
+          pre-publish-script: touch rerun-marker.txt
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+
+      - name: Test 5. Verify it failed before pre-publish-script and nothing is pushed
+        run: |
+          set -x
+          [[ "${{ steps.test5.outcome }}" == "failure" ]]
+          [[ ! -f rerun-marker.txt ]]
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+
   # Required check for PR merge: one stable name instead of listing Input-Validation and every E2E-* job in infrastructure-core
   # if: always() - otherwise when any of them fails this job is skipped, and GitHub treats skipped required check as passed
   Test:

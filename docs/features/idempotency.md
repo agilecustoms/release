@@ -32,10 +32,10 @@ so as workaround they just swallow 'same version already exists' type of errors
 if it is not the first workflow run (use `${{ github.run_attempt }}`)_
 
 **Git push** goes next as it is much simpler and less likely to fail.
-It is _atomic_, but not _idempotent_. If it fails — it is safe to rerun (bcz previous step is _idempotent_)
+It is _atomic_, but not _idempotent_. If it fails, it is safe to rerun (bcz previous step is _idempotent_)
 
 **GitHub release** goes last because it needs a git tag to already exist.
 It is also very simple — just one command (actual release notes are generated at step 2).
-If it fails, **do not re-run the workflow** as it may create a new version!
-Why _may_? It depends on your [version generation](./version-generation.md) approach.
-Best remedy - get release notes from `CHANGELOG.md` and create missing release manually via GitHub UI
+If it fails, re-running the workflow doesn't help: release generation finds that the version tag already exists
+and stops before publishing anything (explicit `version` is not checked, it is stopped by git push).
+Best remedy – get release notes from `CHANGELOG.md` and create missing release manually via GitHub UI
