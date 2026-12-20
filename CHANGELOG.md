@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.27](https://github.com/agilecustoms/release/compare/v7.0.0-beta.26...v7.0.0-beta.27) (2026-12-20)
+
+### Documentation
+
+* scenario checklist, F20 fixed (P17, P19 rerun), no failing or blocked scenarios ([118d8cc](https://github.com/agilecustoms/release/commit/118d8ccc8f5ffefb64a2fbcd9d0b0292ea919ed6))
+
+
 ## [7.0.0-beta.26](https://github.com/agilecustoms/release/compare/v7.0.0-beta.25...v7.0.0-beta.26) (2026-12-20)
 
 ### Bug Fixes
