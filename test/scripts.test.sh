@@ -124,6 +124,24 @@ expect "npm-publish: trusted publishing wording (E409 'previously staged version
 out=$(publish npm-publish.sh 2 "npm error code E403")
 expect "npm-publish: other error on a re-run fails w/o hint" "$(has "$out" "::error::") ${out##*exit }" "0 1"
 
+out=$(publish npm-publish.sh 1 "npm error code ENEEDAUTH")
+expect "npm-publish: no sign-in: hint on npm version and trusted publisher (release-test P19)" \
+  "$(has "$out" "::error::npm could not sign in. Trusted publishing needs npm 11.5.1+") ${out##*exit }" "1 1"
+
+# npm_tag <channel>: the dist-tag npm publish gets
+npm_tag() {
+  mkdir -p "$STUB_DIR/tag/bin" "$STUB_DIR/tag/dir"
+  printf '#!/bin/sh\necho "npm $*"\n' > "$STUB_DIR/tag/bin/npm"
+  chmod +x "$STUB_DIR/tag/bin/npm"
+  (cd "$STUB_DIR/tag/dir" && CHANNEL=$1 GITHUB_RUN_ATTEMPT=1 VERSION=1.2.4 PATH="$STUB_DIR/tag/bin:$PATH" \
+    bash "$ROOT/scripts/npm-publish.sh" 2>&1) | grep -oE -- "--tag [^ ]+" | cut -d' ' -f2
+}
+
+expect "npm-publish: channel is the dist-tag" "$(npm_tag latest) $(npm_tag next) $(npm_tag beta)" "latest next beta"
+expect "npm-publish: maintenance channel (version range) gets prefix release- (release-test P17)" \
+  "$(npm_tag 1.x.x) $(npm_tag 1.x) $(npm_tag 1.5.x) $(npm_tag v2)" "release-1.x.x release-1.x release-1.5.x release-v2"
+expect "npm-publish: channel that only starts with a number is not a range" "$(npm_tag 1.x-legacy)" "1.x-legacy"
+
 MVN_EXISTS="[ERROR] Failed to deploy artifacts: status code: 409, reason phrase: Conflict (409)"
 out=$(publish maven-publish.sh 1 "$MVN_EXISTS")
 expect "maven-publish: version in CodeArtifact on the first attempt: hint to release the next version" \

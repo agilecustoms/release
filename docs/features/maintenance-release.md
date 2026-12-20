@@ -24,6 +24,25 @@ on:
 A maintenance release is a GitHub release too, but it is not marked "Latest":
 a release lower than the latest GitHub release (`1.5.6` after `2.1.0`) keeps `2.1.0` the latest
 
+## npm
+
+npm keeps every published version and labels (npm calls them dist-tags) that point to one version each.
+`npm install my-package` installs the version of the label `latest`, `npm install my-package@<label>` of another label.
+A release moves the label of its channel: `latest` on `main`, the channel on any other branch.
+So a maintenance release (`1.5.6` from `1.x.x`) doesn't touch `latest`: `npm install my-package` still gets `2.1.0`
+
+The channel of a branch w/o `channel` is its name. npm refuses a label that looks like a version range
+(`1.x.x`, `1.x`, `1.5.x`: `npm install my-package@1.x` already means "the newest 1.x version"),
+so such a channel gets the prefix `release-`:
+
+| branch                                | npm label       | install the newest maintenance release   |
+|---------------------------------------|-----------------|------------------------------------------|
+| `1.x.x`                               | `release-1.x.x` | `npm install my-package@release-1.x.x`   |
+| `{ name: 1.x.x, channel: legacy }`    | `legacy`        | `npm install my-package@legacy`          |
+| `{ name: support, range: 1.x.x }`     | `support`       | `npm install my-package@support`         |
+
+A version range works for every branch: `npm install my-package@1.x` installs the newest published `1.x` version
+
 ## Example 1. Branch 1.x.x
 
 Imagine current development in `main` branch and previous version in `1.x.x` branch,
