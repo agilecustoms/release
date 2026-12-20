@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0-beta.14](https://github.com/agilecustoms/release/compare/v7.0.0-beta.13...v7.0.0-beta.14) (2026-12-20)
+
+### Bug Fixes
+
+* say "already released" when a re-run finds its own release commit on the branch ([395025b](https://github.com/agilecustoms/release/commit/395025bab0b222450ffb590b6a8b222fb4e0983c))
+
+### Miscellaneous
+
+* release the "already released" message fix, the previous commit skipped CI ([b54ed13](https://github.com/agilecustoms/release/commit/b54ed13bda2ac45e55902d1316d8599fa4cd07cd))
+
+
 ## [7.0.0-beta.13](https://github.com/agilecustoms/release/compare/v7.0.0-beta.12...v7.0.0-beta.13) (2026-12-20)
 
 ### Bug Fixes
