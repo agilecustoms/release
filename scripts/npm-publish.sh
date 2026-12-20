@@ -8,7 +8,9 @@ npm publish --tag "$CHANNEL" 2>&1 | tee /tmp/npm_publish.log
 error_code=${PIPESTATUS[0]}
 set -e
 
-if [ "$error_code" -ne 0 ] && grep -q "You cannot publish over the previously published versions" /tmp/npm_publish.log; then
+# E403 "You cannot publish over the previously published versions", trusted publishing: E409 "Cannot publish over
+# previously staged version"
+if [ "$error_code" -ne 0 ] && grep -qiE "cannot publish over (the )?previously" /tmp/npm_publish.log; then
   if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
     echo "Ignore error 'version already exist' for run attempt $GITHUB_RUN_ATTEMPT"
     exit 0

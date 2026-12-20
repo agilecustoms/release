@@ -118,6 +118,9 @@ expect "npm-publish: version on npm on the first attempt: hint to release the ne
 out=$(publish npm-publish.sh 2 "$NPM_EXISTS")
 expect "npm-publish: version on npm on a re-run: published by the earlier attempt, ignored (release-test X69)" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
+out=$(publish npm-publish.sh 2 'npm error 409 Conflict - PUT https://registry.npmjs.org/@org%2fapp - Cannot publish over previously staged version "1.2.4".')
+expect "npm-publish: trusted publishing wording (E409 'previously staged version') on a re-run: ignored (release-test X69)" \
+  "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
 out=$(publish npm-publish.sh 2 "npm error code E403")
 expect "npm-publish: other error on a re-run fails w/o hint" "$(has "$out" "::error::") ${out##*exit }" "0 1"
 
