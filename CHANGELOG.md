@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.0.0-beta.8](https://github.com/agilecustoms/release/compare/v7.0.0-beta.7...v7.0.0-beta.8) (2026-12-20)
+
+### Documentation
+
+* an existing version tag stops the release before publishing (release-gen 7.0.0-beta.10) ([ad3a323](https://github.com/agilecustoms/release/commit/ad3a323415bc3b76b3f1e574ead5479010c7b7e9))
+* scenario checklist of release v7 testing with results and findings ([133e52f](https://github.com/agilecustoms/release/commit/133e52f92612fb4338ee1a6484f96f164004cf5e))
+
+
 ## [7.0.0-beta.7](https://github.com/agilecustoms/release/compare/v7.0.0-beta.6...v7.0.0-beta.7) (2026-12-19)
 
 ### Miscellaneous
