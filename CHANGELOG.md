@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.23](https://github.com/agilecustoms/release/compare/v7.0.0-beta.22...v7.0.0-beta.23) (2026-12-20)
+
+### Bug Fixes
+
+* re-run after npm published failed, npm's E409 'previously staged version' wasn't recognized ([f5c899c](https://github.com/agilecustoms/release/commit/f5c899c170197cf04e68de9fb9f516f0c766cd0b))
+
+
 ## [7.0.0-beta.22](https://github.com/agilecustoms/release/compare/v7.0.0-beta.21...v7.0.0-beta.22) (2026-12-20)
 
 ### Bug Fixes
