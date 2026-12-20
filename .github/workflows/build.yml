@@ -759,6 +759,25 @@ jobs:
           [[ ! -f rerun-marker.txt ]]
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
 
+
+      # explicit version is a documented re-release: release generation doesn't stop it, git push does
+      - name: Test 6. Should fail on re-run with explicit version (release commit already on the branch)
+        id: test6
+        continue-on-error: true
+        uses: ./action
+        with:
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+          version: v1.0.3
+
+      - name: Test 6. Verify it failed and nothing is pushed
+        run: |
+          set -x
+          [[ "${{ steps.test6.outcome }}" == "failure" ]]
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+
   # Required check for PR merge: one stable name instead of listing Input-Validation and every E2E-* job in infrastructure-core
   # if: always() - otherwise when any of them fails this job is skipped, and GitHub treats skipped required check as passed
   Test:

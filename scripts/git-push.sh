@@ -62,7 +62,12 @@ fi
 # shellcheck disable=SC2086 # $refs is a space-separated list of refspecs
 if ! git push --atomic origin "$branch" $refs; then
   # git's own hint ("use 'git pull' before pushing again") is misleading in CI, so explain the common case
-  if git fetch -q origin "$branch" 2>/dev/null && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
+  fetched=false
+  git fetch -q origin "$branch" 2>/dev/null && fetched=true
+  if $fetched && [ "$(git log -1 --format=%s FETCH_HEAD)" = "Release version $GIT_TAG [skip ci]" ]; then
+    # re-run of a successful run (explicit version: release generation doesn't stop it), its release commit is there
+    echo "::error title=Release aborted: $GIT_TAG already released::'$branch' already has the release commit of $GIT_TAG (an earlier attempt of this run?), nothing was pushed"
+  elif $fetched && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
     echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way"
     echo "Commits pushed to '$branch' during release:"
     git log --format='  %h %s (%an, %cd)' --date=format:'%H:%M:%S' HEAD..FETCH_HEAD
