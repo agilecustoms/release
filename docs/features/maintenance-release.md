@@ -21,6 +21,9 @@ on:
       - 1.x.x
 ```
 
+A maintenance release is a GitHub release too, but it is not marked "Latest":
+a release lower than the latest GitHub release (`1.5.6` after `2.1.0`) keeps `2.1.0` the latest
+
 ## Example 1. Branch 1.x.x
 
 Imagine current development in `main` branch and previous version in `1.x.x` branch,

@@ -402,13 +402,9 @@ runs:
       env:
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
-      run: |
-        # GitHub Release, marked as prerelease on a prerelease branch
-        args=()
-        if [ "$PRERELEASE" = "true" ]; then
-          args+=(--prerelease)
-        fi
-        gh release create ${{ steps.version.outputs.git_tag }} --notes-file ${{ steps.release_gen.outputs.notes_tmp_file }} "${args[@]}"
+        GIT_TAG: ${{ steps.version.outputs.git_tag }}
+        NOTES_FILE: ${{ steps.release_gen.outputs.notes_tmp_file }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/gh-release.sh"
 
 ## Phase 8 - Print summary
 

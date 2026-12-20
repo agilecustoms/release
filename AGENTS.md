@@ -16,13 +16,14 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
 
 ## How it works
 
-| Path                          | What                                                                              |
-|-------------------------------|-----------------------------------------------------------------------------------|
-| `action.yml`                  | inputs and steps grouped by phases: validate, generate, login, publish, git push  |
-| `scripts/*.sh`                | multi-line steps; each script header lists its inputs (env) and outputs           |
-| `.github/workflows/build.yml` | CI jobs: `Validate`, `Input-Validation`, `E2E-*`, `Test` (gate), `Release` (main) |
-| `README.md`                   | features, inputs/outputs tables                                                   |
-| `docs/`                       | artifact types, features, authorization; `docs/examples/`: copies of real repos   |
+| Path                          | What                                                                               |
+|-------------------------------|------------------------------------------------------------------------------------|
+| `action.yml`                  | inputs and steps grouped by phases: validate, generate, login, publish, git push   |
+| `scripts/*.sh`                | multi-line steps; each script header lists its inputs (env) and outputs            |
+| `test/scripts.test.sh`        | unit tests of scripts with stubbed CLIs (`gh`), `make test`                        |
+| `.github/workflows/build.yml` | CI jobs: `Validate`, `Unit`, `Input-Validation`, `E2E-*`, `Test` (gate), `Release` |
+| `README.md`                   | features, inputs/outputs tables                                                    |
+| `docs/`                       | artifact types, features, authorization; `docs/examples/`: copies of real repos    |
 
 ## Change together
 
@@ -51,7 +52,8 @@ while a prerelease of a dependency is being tested (ex: `release-gen@beta` befor
 
 ## Development
 
-`make lint` (actionlint on workflows, shellcheck on `scripts/*.sh`), all targets are in [Makefile](Makefile).
+`make lint` (actionlint on workflows, shellcheck on `scripts/*.sh`), `make test` (scripts with stubbed CLIs),
+all targets are in [Makefile](Makefile).
 Before finishing a change, run it and check that `action.yml` and workflows are valid YAML.
 E2E tests run only in CI (they release into a local sandbox repo)
 

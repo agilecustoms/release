@@ -31,6 +31,18 @@ jobs:
       - name: Lint
         run: make lint
 
+  # scripts/*.sh with stubbed CLIs (gh)
+  Unit:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test
+        run: make test
+
   Input-Validation:
     runs-on: ubuntu-slim
     steps:
@@ -751,7 +763,7 @@ jobs:
   # if: always() - otherwise when any of them fails this job is skipped, and GitHub treats skipped required check as passed
   Test:
     if: always()
-    needs: [ Input-Validation, E2E-Versioning, E2E-Manifests, E2E-Prerelease, E2E-Release-Commit ]
+    needs: [ Unit, Input-Validation, E2E-Versioning, E2E-Manifests, E2E-Prerelease, E2E-Release-Commit ]
     runs-on: ubuntu-slim
     steps:
       - name: Check results
