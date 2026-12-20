@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.22](https://github.com/agilecustoms/release/compare/v7.0.0-beta.21...v7.0.0-beta.22) (2026-12-20)
+
+### Bug Fixes
+
+* hint to release the next version when npm or CodeArtifact already has it (failed release, branch moved) ([ee15b53](https://github.com/agilecustoms/release/commit/ee15b531d154dfddbd7afdc8ee84f758da7d667e))
+
+
 ## [7.0.0-beta.21](https://github.com/agilecustoms/release/compare/v7.0.0-beta.20...v7.0.0-beta.21) (2026-12-20)
 
 ### Miscellaneous
