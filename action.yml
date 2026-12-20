@@ -181,7 +181,9 @@ runs:
       if: inputs.dev-release == 'true' && fromJSON(steps.release_gen.outputs.config)['dev-branch-prefix']
       shell: bash
       env:
-        DEV_BRANCH_PREFIX: ${{ fromJSON(steps.release_gen.outputs.config)['dev-branch-prefix'] }}
+        # env is evaluated even when the step is skipped: '{}' when release generation failed (no config output),
+        # otherwise "The template is not valid" error comes after (and hides) the release-gen error
+        DEV_BRANCH_PREFIX: ${{ fromJSON(steps.release_gen.outputs.config || '{}')['dev-branch-prefix'] }}
       run: |
         # Validate dev-release branch
         branch="${GITHUB_REF#refs/heads/}"
