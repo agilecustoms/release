@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.16](https://github.com/agilecustoms/release/compare/v7.0.0-beta.15...v7.0.0-beta.16) (2026-12-20)
+
+### Bug Fixes
+
+* prerelease with nothing to commit failed on the git note (no git identity) ([dde154b](https://github.com/agilecustoms/release/commit/dde154b0481fb63f91f7045bcbdbd6f7fcbcd1d0))
+
+
 ## [7.0.0-beta.15](https://github.com/agilecustoms/release/compare/v7.0.0-beta.14...v7.0.0-beta.15) (2026-12-20)
 
 ### Documentation
