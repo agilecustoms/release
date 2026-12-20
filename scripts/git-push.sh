@@ -70,11 +70,11 @@ if ! git push --atomic origin "$branch" $refs; then
     # re-run of a successful run (explicit version: release generation doesn't stop it), its release commit is there
     echo "::error title=Release aborted: $GIT_TAG already released::'$branch' already has the release commit of $GIT_TAG (an earlier attempt of this run?), nothing was pushed"
   elif $fetched && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
-    # the newer run computes the same version, npm and CodeArtifact refuse it
-    once=""
+    # the newer run computes the same version: npm and CodeArtifact refuse it, so it can't release this one
     published=$( { [ "${NPM_PUBLISH:-}" = true ] && echo npm; [ "${CODEARTIFACT_MAVEN:-}" = publish ] && echo CodeArtifact; true; } | paste -sd, - )
-    [ -n "$published" ] && once=". This run already published $GIT_TAG to $published, which never take a version twice: the run for the newer commit fails there, release the next version: explicit input version (ex: the next patch) or a commit that bumps higher (feat: for a minor)"
-    echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way$once"
+    next="The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way"
+    [ -n "$published" ] && next="This run already published $GIT_TAG to $published, which never take a version twice: the run for the newer commit fails there. Release the next version: explicit input version (ex: the next patch) or a commit that bumps higher (feat: for a minor)"
+    echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). $next"
     echo "Commits pushed to '$branch' during release:"
     git log --format='  %h %s (%an, %cd)' --date=format:'%H:%M:%S' HEAD..FETCH_HEAD
   else
