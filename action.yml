@@ -291,9 +291,9 @@ runs:
     - name: Update version in pyproject.toml
       if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('pyproject.toml') && inputs.dev-release != 'true')
       shell: bash
-      run: |
-        # Update version in pyproject.toml
-        sed -i 's/^version[[:space:]]*=[[:space:]]*".*"/version = "${{ steps.version.outputs.version }}"/' pyproject.toml
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/pyproject-version.sh"
 
     - name: Install uv
       if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('uv.lock') && inputs.dev-release != 'true')

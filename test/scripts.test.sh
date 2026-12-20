@@ -42,4 +42,18 @@ expect "gh-release: first release" \
 expect "gh-release: prerelease" \
   "$(gh_release v2.1.0 v3.0.0-beta.1 true)" "gh release create v3.0.0-beta.1 --notes-file notes.md --prerelease"
 
+# pyproject_version <file content>: prints the file after the version is set to 1.2.4
+pyproject_version() {
+  printf '%s\n' "$1" > "$STUB_DIR/pyproject.toml"
+  VERSION=1.2.4 bash "$ROOT/scripts/pyproject-version.sh" "$STUB_DIR/pyproject.toml"
+  cat "$STUB_DIR/pyproject.toml"
+}
+
+expect "pyproject-version: [project] version, other tables' version stays (release-test L07)" \
+  "$(pyproject_version $'[project]\nname = "app"\nversion = "1.2.3"\n\n[tool.x]\nversion = "0.1"')" \
+  $'[project]\nname = "app"\nversion = "1.2.4"\n\n[tool.x]\nversion = "0.1"'
+expect "pyproject-version: Poetry 1.x [tool.poetry], spaces and comment in the table header" \
+  "$(pyproject_version $'[ tool.poetry ] # app\nversion=\'1.2.3\'\n[tool.poetry.dependencies]\nversion = "1"')" \
+  $'[ tool.poetry ] # app\nversion = "1.2.4"\n[tool.poetry.dependencies]\nversion = "1"'
+
 [ "$failures" -eq 0 ] || { echo "$failures test(s) failed"; exit 1; }
