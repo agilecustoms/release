@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.18](https://github.com/agilecustoms/release/compare/v7.0.0-beta.17...v7.0.0-beta.18) (2026-12-20)
+
+### Documentation
+
+* scenario test results, findings F15-F17 fixed, no failing scenarios left ([a604537](https://github.com/agilecustoms/release/commit/a604537be4b27d5caecf3cdd599c65394629f1f4))
+
+
 ## [7.0.0-beta.17](https://github.com/agilecustoms/release/compare/v7.0.0-beta.16...v7.0.0-beta.17) (2026-12-20)
 
 ### Bug Fixes
