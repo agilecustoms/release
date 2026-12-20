@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.9](https://github.com/agilecustoms/release/compare/v7.0.0-beta.8...v7.0.0-beta.9) (2026-12-20)
+
+### Features
+
+* output prerelease, true for a release from a prerelease branch ([0a8c4f6](https://github.com/agilecustoms/release/commit/0a8c4f64783ffa8e04466910010cb281db41b42d))
+
+
 ## [7.0.0-beta.8](https://github.com/agilecustoms/release/compare/v7.0.0-beta.7...v7.0.0-beta.8) (2026-12-20)
 
 ### Documentation
