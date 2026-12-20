@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0-beta.11](https://github.com/agilecustoms/release/compare/v7.0.0-beta.10...v7.0.0-beta.11) (2026-12-20)
+
+### Bug Fixes
+
+* pyproject.toml version is set only in [project] or [tool.poetry] ([697d6cc](https://github.com/agilecustoms/release/commit/697d6cc2ff579e89678818c1b51cd21fd7808e0e))
+
+### Miscellaneous
+
+* env and with keys of action.yml steps in alphabetical order ([81e9551](https://github.com/agilecustoms/release/commit/81e9551e81d72f9a65f83ff2ae0b36d86c50d121))
+
+
 ## [7.0.0-beta.10](https://github.com/agilecustoms/release/compare/v7.0.0-beta.9...v7.0.0-beta.10) (2026-12-20)
 
 ### Bug Fixes
