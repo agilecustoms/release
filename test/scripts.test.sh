@@ -6,12 +6,17 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 STUB_DIR=$(mktemp -d)
 trap 'rm -rf "$STUB_DIR"' EXIT
 export STUB_LOG="$STUB_DIR/calls"
+export STUB_NOTES="$STUB_DIR/notes-sent"
 failures=0
 
-# gh stub: 'gh release view' prints $STUB_LATEST (fails if empty: no release yet), other calls are only logged
+# gh stub: 'gh release view' prints $STUB_LATEST (fails if empty: no release yet), other calls are only logged,
+# the notes file of 'gh release create' is copied to $STUB_NOTES
 cat > "$STUB_DIR/gh" <<'STUB'
 #!/usr/bin/env bash
 echo "gh $*" >> "$STUB_LOG"
+for ((i = 1; i < $#; i++)); do
+  [ "${!i}" = "--notes-file" ] && { j=$((i + 1)); cp "${!j}" "$STUB_NOTES"; }
+done
 if [ "$1 $2" = "release view" ]; then
   [ -n "$STUB_LATEST" ] || { echo "release not found" >&2; exit 1; }
   echo "$STUB_LATEST"
@@ -24,10 +29,12 @@ expect() { # name, actual, expected
 }
 
 # gh_release <latest release> <git tag> <prerelease>: prints the 'gh release create' call
+# of notes.md in $STUB_DIR (default: one line, $NOTES sets the content)
 gh_release() {
   : > "$STUB_LOG"
-  STUB_LATEST=$1 GIT_TAG=$2 PRERELEASE=$3 NOTES_FILE=notes.md PATH="$STUB_DIR:$PATH" \
-    bash "$ROOT/scripts/gh-release.sh" > /dev/null
+  printf '%s\n' "${NOTES:-* fix: a}" > "$STUB_DIR/notes.md"
+  (cd "$STUB_DIR" && STUB_LATEST=$1 GIT_TAG=$2 PRERELEASE=$3 NOTES_FILE=notes.md PATH="$STUB_DIR:$PATH" \
+    GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=org/app bash "$ROOT/scripts/gh-release.sh" > /dev/null)
   grep "^gh release create" "$STUB_LOG"
 }
 
@@ -41,6 +48,20 @@ expect "gh-release: first release" \
   "$(gh_release '' v1.0.0 false)" "gh release create v1.0.0 --notes-file notes.md"
 expect "gh-release: prerelease" \
   "$(gh_release v2.1.0 v3.0.0-beta.1 true)" "gh release create v3.0.0-beta.1 --notes-file notes.md --prerelease"
+gh_release '' v1.0.0 false > /dev/null
+expect "gh-release: short notes are sent as is" "$(cat "$STUB_NOTES")" "* fix: a"
+
+# 5000 commits since the last release: ~175 KB of notes (release-test X84), multibyte characters
+NOTES=$(for i in $(seq 1 5000); do echo "* chore: commit $i — ünïcödé ([abc1234](https://github.com/org/app/commit/abc1234))"; done)
+NOTES="$NOTES" gh_release v1.2.3 v1.2.4 false > /dev/null
+sent_bytes=$(wc -c < "$STUB_NOTES")
+expect "gh-release: long notes are cut under the GitHub limit (release-test X84)" \
+  "$([ "$sent_bytes" -le 125000 ] && [ "$sent_bytes" -gt 110000 ] && echo yes)" "yes"
+expect "gh-release: long notes are cut at a line, valid UTF-8" \
+  "$(grep -vcE '^\* chore: commit [0-9]+ — ünïcödé \(\[abc1234\]\(https://[^)]+\)\)$|^\.\.\.$|^$|^Release notes are cut' "$STUB_NOTES"; iconv -f UTF-8 -t UTF-8 "$STUB_NOTES" > /dev/null && echo utf8)" \
+  $'0\nutf8'
+expect "gh-release: long notes end with a link to the commits of the release" \
+  "$(tail -1 "$STUB_NOTES")" "Release notes are cut to the GitHub limit, all commits: https://github.com/org/app/commits/v1.2.4"
 
 # pyproject_version <file content>: prints the file after the version is set to 1.2.4
 pyproject_version() {

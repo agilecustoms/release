@@ -45,7 +45,7 @@ The schema is published by [release-gen][release-gen-schema], the action that im
 | `changelog`                  | `CHANGELOG.md`, title `# Changelog`     | changelog file and its first line, `false` disables it                          |
 | `dev-branch-prefix`          | `feature/`                              | a dev-release only from a branch with this prefix, empty for any branch         |
 | `floating-tags`              | `true`                                  | release `1.2.4` also releases `1.2`, `1` and `latest`                           |
-| `release-gh`                 | `true`                                  | create a GitHub release with the release notes                                  |
+| `release-gh`                 | `true`                                  | create a GitHub release with the release notes, cut to the GitHub size limit    |
 | `rules`                      | none                                    | version bump by scope (and type), for the rare case                             |
 | `tag-format`                 | `v${version}`                           | git tag format, `${version}` for bare tags                                      |
 | `types`                      | [built-in defaults](#built-in-defaults) | commit type -> version bump and release notes section                           |
