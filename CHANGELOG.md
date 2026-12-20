@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.13](https://github.com/agilecustoms/release/compare/v7.0.0-beta.12...v7.0.0-beta.13) (2026-12-20)
+
+### Bug Fixes
+
+* no "template is not valid" error after a release-gen failure ([4152aef](https://github.com/agilecustoms/release/commit/4152aefacfc07c42b07969ef3ef21766e9e3da30))
+
+
 ## [7.0.0-beta.12](https://github.com/agilecustoms/release/compare/v7.0.0-beta.11...v7.0.0-beta.12) (2026-12-20)
 
 ### Bug Fixes
