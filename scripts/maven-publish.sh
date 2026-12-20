@@ -2,11 +2,9 @@
 # Publish maven artifacts to CodeArtifact. On re-run, ignore "version already exists" (published by the previous attempt)
 set -eo pipefail
 
-MVN=mvn
-if [[ -x ./mvnw ]]; then MVN=./mvnw; fi
 set +e
 # tee (not $(...)) to stream the log live, file is for the 409 check below
-"$MVN" --no-transfer-progress deploy -Dmaven.main.skip=true -Dmaven.test.skip=true \
+bash "$(dirname "$0")/mvn.sh" --no-transfer-progress deploy -Dmaven.main.skip=true -Dmaven.test.skip=true \
   -Dcheckstyle.skip=true -Denforcer.skip=true -Djacoco.skip=true 2>&1 | tee /tmp/mvn_deploy.log
 error_code=${PIPESTATUS[0]}
 set -e

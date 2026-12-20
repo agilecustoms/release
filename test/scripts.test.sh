@@ -56,4 +56,20 @@ expect "pyproject-version: Poetry 1.x [tool.poetry], spaces and comment in the t
   "$(pyproject_version $'[ tool.poetry ] # app\nversion=\'1.2.3\'\n[tool.poetry.dependencies]\nversion = "1"')" \
   $'[ tool.poetry ] # app\nversion = "1.2.4"\n[tool.poetry.dependencies]\nversion = "1"'
 
+# mvn_in <dir>: runs scripts/mvn.sh in the dir with PATH of stubs only (no runner's mvn), prints output and exit code
+mvn_in() {
+  (cd "$1" && PATH="$STUB_DIR/bin:/usr/bin:/bin" bash "$ROOT/scripts/mvn.sh" -v 2>&1; echo "exit $?")
+}
+mkdir -p "$STUB_DIR/bin" "$STUB_DIR/wrapper" "$STUB_DIR/plain"
+printf '#!/bin/sh\necho "mvnw $*"\n' > "$STUB_DIR/wrapper/mvnw"
+chmod +x "$STUB_DIR/wrapper/mvnw"
+
+expect "mvn: the project's wrapper first" "$(mvn_in "$STUB_DIR/wrapper")" $'mvnw -v\nexit 0'
+out=$(mvn_in "$STUB_DIR/plain")
+expect "mvn: no wrapper, no Maven on the runner: error with a hint (release-test L03)" \
+  "$(grep -c 'needs Maven on the runner' <<< "$out") ${out##*exit }" "1 1"
+printf '#!/bin/sh\necho "mvn $*"\n' > "$STUB_DIR/bin/mvn"
+chmod +x "$STUB_DIR/bin/mvn"
+expect "mvn: no wrapper: Maven of the runner" "$(mvn_in "$STUB_DIR/plain")" $'mvn -v\nexit 0'
+
 [ "$failures" -eq 0 ] || { echo "$failures test(s) failed"; exit 1; }

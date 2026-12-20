@@ -76,6 +76,10 @@ When a developer merges a PR, the Release workflow is triggered:
       (with credentials) in `settings.xml` prepared by `setup-maven-codeartifact` action
    5. push git commit and tags to the remote repository
 
+Maven commands run with the project's wrapper `./mvnw` if it is in the repo, else with `mvn` of the runner.
+Runner `ubuntu-slim` has no Maven: there add the wrapper (`mvn wrapper:wrapper`) or run the Release job
+on `ubuntu-latest`
+
 ### setup-maven-codeartifact
 
 The main intent of this example is to demonstrate how to _PUBLISH_ Maven packages in CodeArtifact.
