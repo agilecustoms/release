@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.15](https://github.com/agilecustoms/release/compare/v7.0.0-beta.14...v7.0.0-beta.15) (2026-12-20)
+
+### Documentation
+
+* scenario test results after the fixes, X/W/S groups, findings F15-F17 ([5fcf3b8](https://github.com/agilecustoms/release/commit/5fcf3b801fb8329f22425eb81619ab4e740c41b6))
+
+
 ## [7.0.0-beta.14](https://github.com/agilecustoms/release/compare/v7.0.0-beta.13...v7.0.0-beta.14) (2026-12-20)
 
 ### Bug Fixes
