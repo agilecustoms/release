@@ -71,7 +71,8 @@ When a developer merges a PR, the Release workflow is triggered:
 3. Release job downloads the artifact and calls `agilecustoms/release` action, then action:
    1. generate the next version based on commit messages
    2. call `pre-publish-script` with this version to update cache key in `action.yml`
-   3. update version in `package.json`
+   3. update version in `package.json` (npm publishes this version, so `npm-publish: true` with
+      `update-version-in-manifest: false` fails right after the version generation)
    4. run `npm publish` to publish package in npmjs
    5. push commit and tags to the remote repository
 

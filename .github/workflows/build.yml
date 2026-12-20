@@ -182,6 +182,32 @@ jobs:
           echo "Expected failure, got ${{ steps.test7.outcome }}"
           exit 1
 
+
+      # dry run: nothing is published, w/o the check the run succeeds (Test 8a)
+      - name: Test 8. Should fail if npm-publish is set with update-version-in-manifest false
+        id: test8
+        continue-on-error: true
+        uses: ./
+        with:
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            update-version-in-manifest: false
+          dry-run: true
+          npm-publish: true
+
+      - name: Test 8. Verify it failed
+        if: steps.test8.outcome != 'failure'
+        run: |
+          echo "Expected failure, got ${{ steps.test8.outcome }}"
+          exit 1
+
+      - name: Test 8a. Should pass the same dry run with update-version-in-manifest true (default)
+        uses: ./
+        with:
+          config: 'branches: ["${{ github.ref_name }}"]'
+          dry-run: true
+          npm-publish: true
+
   # Real release (version generation, changelog, manifest update, commit, tags, push) into a local sandbox repo:
   # - the action is checked out into 'action/', workspace root becomes the sandbox repo
   #   (release-gen writes CHANGELOG.md relative to workspace root)

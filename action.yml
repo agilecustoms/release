@@ -192,6 +192,13 @@ runs:
           exit 1
         fi
 
+    # npm publishes the version in package.json: w/o update-version-in-manifest it would publish an old version
+    - name: Validate npm-publish
+      if: inputs.npm-publish == 'true' && !fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest']
+      shell: bash
+      run: |
+        echo "Error: npm-publish needs update-version-in-manifest: true, npm publishes the version in package.json" >&2; exit 1
+
     # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
     - name: Validate GH token
       if: fromJSON(steps.release_gen.outputs.config)['release-gh'] && inputs.dev-release != 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
