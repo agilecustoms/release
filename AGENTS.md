@@ -52,8 +52,8 @@ while a prerelease of a dependency is being tested (ex: `release-gen@beta` befor
 
 ## Development
 
-`make lint` (actionlint on workflows, shellcheck on `scripts/*.sh`), `make test` (scripts with stubbed CLIs),
-all targets are in [Makefile](Makefile).
+`make lint-gha lint-sh` (actionlint on workflows, shellcheck on `scripts/*.sh`),
+`make test` (scripts with stubbed CLIs), all targets are in [Makefile](Makefile).
 Before finishing a change, run it and check that `action.yml` and workflows are valid YAML.
 E2E tests run only in CI (they release into a local sandbox repo)
 

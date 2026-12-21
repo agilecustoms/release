@@ -29,7 +29,7 @@ jobs:
 
       # shellcheck is preinstalled in GH Ubuntu image
       - name: Lint
-        run: make lint
+        run: make lint-gha lint-sh
 
   # scripts/*.sh with stubbed CLIs (gh)
   Unit:
