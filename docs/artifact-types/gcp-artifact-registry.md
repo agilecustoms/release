@@ -56,7 +56,7 @@ jobs:
         run: docker build -t my-service .
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           gcp-artifact-repository: my-repo
           gcp-project: my-project

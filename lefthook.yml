@@ -1,0 +1,23 @@
+# Changed files -> make targets: runs only the targets whose files changed (repo-standards rule 010).
+# lint: run by .githooks/pre-commit and by AI agents, test: by AI agents only
+no_auto_install: true # 'lefthook install' would replace .githooks/pre-commit
+
+lint:
+  # 'lint' is not a git hook name, so lefthook has no staged files list of its own
+  files: &changed-files git diff --name-only HEAD; git ls-files --others --exclude-standard
+  parallel: true
+  commands:
+    lint-gha:
+      glob: ".github/**"
+      run: make lint-gha
+    lint-sh:
+      glob: ["scripts/**", "test/**"]
+      run: make lint-sh
+
+test:
+  files: *changed-files
+  commands:
+    # scripts and their tests (stubbed CLIs), the test command (Makefile)
+    test:
+      glob: ["scripts/**", "test/**", "Makefile"]
+      run: make test

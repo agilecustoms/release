@@ -39,21 +39,9 @@ inputs:
   aws-s3-dir:
     description: 'Allows you to specify S3 bucket directory to upload artifacts to. By default, just place in `bucket/{repo-name}/{version}/*`'
     required: false
-  changelog-file:
-    description: 'Deprecated, use `changelog.file` of `.release.yml` / `config`: changelog file path, empty string disables the changelog'
-    required: false
-    default: 'CHANGELOG.md'
-  changelog-title:
-    description: 'Deprecated, use `changelog.title` of `.release.yml` / `config`: title of the changelog file (first line)'
-    required: false
-    default: '# Changelog'
   config:
     description: 'Release configuration as YAML, same schema as `.release.yml` of the repository (which wins over it): the defaults of a company wrapper action, see docs/configuration.md'
     required: false
-  dev-branch-prefix:
-    description: 'Allows you to enforce branch prefix for dev-releases; this helps to write auto-disposal rules. Empty string disables enforcement'
-    required: false
-    default: 'feature/'
   dev-release:
     description: 'Allows you to create a temporary named release, mainly for dev testing. Implementation is different for all supported artifact types'
     required: false
@@ -62,10 +50,6 @@ inputs:
     description: 'If true, print the next version and release notes and stop: nothing is published, committed or tagged. To check a configuration change in a PR workflow'
     required: false
     default: 'false'
-  floating-tags:
-    description: 'Deprecated, use `floating-tags` of `.release.yml` / `config`: when the next version is 1.2.4, also release 1, 1.2 and latest'
-    required: false
-    default: 'true'
   gcp-artifact-repository:
     description: 'If set, then push docker image to this Google Artifact Registry Docker repository (name), e.g. `my-repo`'
     required: false
@@ -82,7 +66,7 @@ inputs:
     description: 'Workload Identity Provider full name: `projects/{number}/locations/global/workloadIdentityPools/{pool}/providers/{id}`'
     required: false
   github-token:
-    description: 'Token (PAT) to push and create GitHub release, alternative to `app-*` inputs. If not set, env variable `GH_TOKEN` (deprecated) is used'
+    description: 'Token (PAT) to push and create GitHub release, alternative to `app-*` inputs'
     required: false
   java-cache:
     description: 'Enabled by default, specify empty string to disable caching'
@@ -102,46 +86,18 @@ inputs:
   java-version:
     description: 'Java version to use'
     required: false
-    default: '21'
+    default: '25' # latest LTS as of Dec 2025
   npm-publish:
     description: 'If true, then publish package to npmjs.com registry'
     required: false
     default: 'false'
-  npm-visibility:
-    description: 'Used together with input `npm-publish`. Specifies package visibility: public or private'
-    required: false
-    default: 'public'
   pre-publish-script:
     description: 'Shell script that allows you to update version in custom file(s), not only files governed by build tool (pom.xml, package.json, etc)'
-    required: false
-  python-version:
-    description: 'Python version. Not in use right now'
-    required: false
-    default: '3.13'
-  release-branches:
-    description: 'Deprecated, use `branches` of `.release.yml` / `config`: semantic-release "branches" configuration (JSON)'
-    required: false
-  release-channel:
-    description: 'Repeat `.release.yml` `channel` behavior when set `version` explicitly'
-    required: false
-  release-gh:
-    description: 'If true, then create a GitHub release with the same name as the tag'
-    required: false
-    default: 'true'
-  release-plugins:
-    description: 'Deprecated, use `types` and `rules` of `.release.yml` / `config`: semantic-release plugins configuration (JSON)'
     required: false
   summary:
     description: 'Text to print in step summary. Can use `${version}` placeholder. Default is `### Released ${version}`. Set empty string to omit summary generation'
     required: false
     default: '### Released ${version}'
-  tag-format:
-    description: 'Deprecated, use `tag-format` of `.release.yml` / `config`: git tag format, by default `v${version}` (git tag `v1.0.0`). Applies only to git tags, version itself (manifests, S3 path, Docker tag) is always bare `1.0.0`'
-    required: false
-  update-version-in-manifest:
-    description: 'Update version in language-specific manifest files (e.g., pom.xml, package.json, pyproject.toml)'
-    required: false
-    default: 'true'
   version:
     description: 'Explicit version to use instead of auto-generation'
     required: false
@@ -165,23 +121,11 @@ runs:
 
 ## Phase 1.2 - Validate secrets (tokens) passed via inputs or env variables
 
-    - name: Validate GH token
-      if: inputs.release-gh == 'true' && inputs.dev-release != 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token || env.GH_TOKEN)
-      shell: bash
-      run: |
-        echo "Error: app-client-id/app-private-key, github-token or env variable GH_TOKEN is required to create GH release" >&2; exit 1
-
     - name: Validate GitHub App inputs
       if: (inputs.app-client-id != '') != (inputs.app-private-key != '')
       shell: bash
       run: |
         echo "Error: app-client-id and app-private-key must be set together" >&2; exit 1
-
-    - name: Warn deprecated GH_TOKEN
-      if: env.GH_TOKEN
-      shell: bash
-      run: |
-        echo "::warning title=env variable GH_TOKEN is deprecated::It is visible to all steps of the action, incl. third-party ones. Use inputs app-client-id/app-private-key (GitHub App) or github-token, they are given only to the steps that push, and don't pass GH_TOKEN to this step. GH_TOKEN will be removed in the next major version"
 
     # first step that sees the private key, before any third-party action runs in this job,
     # later steps see only the token: this repo, contents write, expires in 1 hour, revoked at the end of the job
@@ -191,14 +135,8 @@ runs:
       uses: actions/create-github-app-token@v3
       with:
         client-id: ${{ inputs.app-client-id }}
-        private-key: ${{ inputs.app-private-key }}
         permission-contents: write
-
-    - name: Validate npm visibility
-      if: inputs.npm-publish == 'true' && ! (inputs.npm-visibility == 'public' || inputs.npm-visibility == 'private')
-      shell: bash
-      run: |
-        echo "Error: npm-visibility must be either 'public' or 'private'" >&2; exit 1
+        private-key: ${{ inputs.app-private-key }}
 
 ## Phase 1.3 - Validate the rest of inputs, infer defaults
 
@@ -206,60 +144,76 @@ runs:
       id: init
       shell: bash
       env:
-        VERSION: ${{ inputs.version }}
-        DEV_RELEASE: ${{ inputs.dev-release }}
-        DEV_BRANCH_PREFIX: ${{ inputs.dev-branch-prefix }}
         AWS_ACCOUNT: ${{ inputs.aws-account }}
+        AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
+        AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
+        AWS_ECR: ${{ inputs.aws-ecr }}
         AWS_REGION: ${{ inputs.aws-region }}
         AWS_ROLE: ${{ inputs.aws-role }}
-        AWS_ECR: ${{ inputs.aws-ecr }}
-        AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
-        AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
         AWS_S3_BUCKET: ${{ inputs.aws-s3-bucket }}
+        DEV_RELEASE: ${{ inputs.dev-release }}
         GCP_ARTIFACT_REPOSITORY: ${{ inputs.gcp-artifact-repository }}
         GCP_PROJECT: ${{ inputs.gcp-project }}
         GCP_REGION: ${{ inputs.gcp-region }}
         GCP_SERVICE_ACCOUNT: ${{ inputs.gcp-service-account }}
         GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ inputs.gcp-workload-identity-provider }}
+        VERSION: ${{ inputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/init.sh"
 
 ## Phase 2 - Release generation
 
-    # the default Node is still 20, while release-gen uses Node 24 (can downgrade to 22 if needed)
-    - name: Set up Node
-      uses: actions/setup-node@v7
-      with:
-        node-version: 24
-
     # CWD is /home/runner/work/release/release
-    # generate a new version, release notes (available in file outputs.notes_file) and also update file CHANGELOG.md
+    # generate a new version, release notes (available in file outputs.notes_file) and also update the changelog file
     - name: Release generation
       id: release_gen
-      if: inputs.dev-release != 'true'
-      uses: agilecustoms/release-gen@v6.0.0
+      uses: agilecustoms/release-gen@v7.0.0
       env: # job token (read is enough) for git ls-remote in a private repo, even if checkout didn't persist credentials
         GITHUB_TOKEN: ${{ github.token }}
       with:
-        changelog_file: ${{ inputs.changelog-file || 'false' }} # an empty input disables the changelog, release-gen takes 'false'
-        changelog_title: ${{ inputs.changelog-title }}
         config: ${{ inputs.config }}
+        dev_release: ${{ inputs.dev-release }} # only the configuration, the version comes from the branch
         dry_run: ${{ inputs.dry-run }}
-        floating_tags: ${{ inputs.floating-tags }}
-        release_branches: ${{ inputs.release-branches }}
-        release_channel: ${{ inputs.release-channel }}
-        release_plugins: ${{ inputs.release-plugins }}
-        tag_format: ${{ inputs.tag-format }}
         version: ${{ inputs.version }}
         version_bump: ${{ inputs.version-bump }}
+
+    # dev-branch-prefix is a key of the configuration: dev-release artifacts are named by branch and deleted by prefix
+    - name: Validate dev-release branch
+      if: inputs.dev-release == 'true' && fromJSON(steps.release_gen.outputs.config)['dev-branch-prefix']
+      shell: bash
+      env:
+        # env is evaluated even when the step is skipped: '{}' when release generation failed (no config output),
+        # otherwise "The template is not valid" error comes after (and hides) the release-gen error
+        DEV_BRANCH_PREFIX: ${{ fromJSON(steps.release_gen.outputs.config || '{}')['dev-branch-prefix'] }}
+      run: |
+        # Validate dev-release branch
+        branch="${GITHUB_REF#refs/heads/}"
+        if [[ "$branch" != "$DEV_BRANCH_PREFIX"* ]]; then
+          echo "Error: current branch '$branch' must start with '$DEV_BRANCH_PREFIX' (key dev-branch-prefix) when dev-release is true" >&2
+          exit 1
+        fi
+
+    # npm publishes the version in package.json: w/o update-version-in-manifest it would publish an old version
+    - name: Validate npm-publish
+      if: inputs.npm-publish == 'true' && !fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest']
+      shell: bash
+      run: |
+        echo "Error: npm-publish needs update-version-in-manifest: true, npm publishes the version in package.json" >&2; exit 1
+
+    # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
+    - name: Validate GH token
+      if: fromJSON(steps.release_gen.outputs.config)['release-gh'] && inputs.dev-release != 'true' && inputs.dry-run != 'true' && !(inputs.app-private-key || inputs.github-token)
+      shell: bash
+      run: |
+        echo "Error: app-client-id/app-private-key or github-token is required to create GH release (release-gh: true)" >&2; exit 1
 
     - name: Finalize version and tags
       id: version
       shell: bash
       env:
         DEV_RELEASE: ${{ inputs.dev-release }}
-        GEN_VERSION: ${{ steps.release_gen.outputs.version }}
         GEN_GIT_TAGS: ${{ steps.release_gen.outputs.git_tags }}
         GEN_TAGS: ${{ steps.release_gen.outputs.tags }}
+        GEN_VERSION: ${{ steps.release_gen.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/version.sh"
 
 ## Phase 3.1 - Log in AWS
@@ -315,7 +269,7 @@ runs:
 
     - name: Setup Maven CodeArtifact
       if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven)
-      uses: agilecustoms/setup-maven-codeartifact@v2.5.7
+      uses: agilecustoms/setup-maven-codeartifact@v2.5.12
       with:
         aws-account: ${{ inputs.aws-account }}
         aws-codeartifact-domain: ${{ inputs.aws-codeartifact-domain }}
@@ -326,38 +280,36 @@ runs:
         java-setup: false
 
     - name: Update version in pom.xml
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('pom.xml') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('pom.xml') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in pom.xml
-        MVN=mvn
-        if [[ -x ./mvnw ]]; then MVN=./mvnw; fi
-        "$MVN" --no-transfer-progress versions:set -DnewVersion=${{ steps.version.outputs.version }} -DoldVersion=* -DgroupId=* -DartifactId=*
+        bash "$GITHUB_ACTION_PATH/scripts/mvn.sh" --no-transfer-progress versions:set -DnewVersion=${{ steps.version.outputs.version }} -DoldVersion=* -DgroupId=* -DartifactId=*
     # maven first creates effective pom, which requires resolving parent dependencies,
     # so unfortunately, even just to update versions in pom.xml, we need to have AWS CodeArtifact access :(
 
     - name: Update version in package.json
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('package.json') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('package.json') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in package.json
         npm version ${{ steps.version.outputs.version }} --no-git-tag-version
 
     - name: Update version in pyproject.toml
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('pyproject.toml') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('pyproject.toml') && inputs.dev-release != 'true')
       shell: bash
-      run: |
-        # Update version in pyproject.toml
-        sed -i 's/^version[[:space:]]*=[[:space:]]*".*"/version = "${{ steps.version.outputs.version }}"/' pyproject.toml
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/pyproject-version.sh"
 
     - name: Install uv
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('uv.lock') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('uv.lock') && inputs.dev-release != 'true')
       uses: astral-sh/setup-uv@v10.4.2 # no floating tags :(
 
     # sadly but 'uv lock' downloads python bcz system one (installed in Ubuntu) != .python-version
     # note: Poetry doesn't track app version in its poetry.lock file, so no need to update
     - name: Update version in uv.lock
-      if: inputs.dry-run != 'true' && (inputs.update-version-in-manifest == 'true' && hashFiles('uv.lock') && inputs.dev-release != 'true')
+      if: inputs.dry-run != 'true' && (fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest'] && hashFiles('uv.lock') && inputs.dev-release != 'true')
       shell: bash
       run: |
         # Update version in uv.lock
@@ -372,9 +324,34 @@ runs:
 
 ## Phase 5 - Publish artifacts
 
+    # npm and CodeArtifact Maven first: they never take a version twice (a new commit can't publish it again),
+    # so their failures (often permissions) come before S3, ECR and GAR, which a re-run overwrites
+
+    # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
+    # since there is no .npmrc file, do publish in npmjs.com npm registry
+    - name: Publish in npmjs
+      if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
+      shell: bash
+      env:
+        CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
+
+    # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
+    # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
+    # it does repackage though! (this is for good, bcz pom versions changed)
+    # 'deploy' still runs all earlier phases (validate..verify), so skip checks that already ran in the build job:
+    # checkstyle and enforcer (validate), jacoco (no execution data anyway since tests are skipped)
+    - name: Publish maven to CodeArtifact
+      if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
+      shell: bash
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
+
     - name: Publish to S3
       if: inputs.dry-run != 'true' && (steps.init.outputs.aws_s3)
-      uses: agilecustoms/publish-s3@v2.2.19
+      uses: agilecustoms/publish-s3@v2.2.29
       with:
         access-key-id: ${{ steps.login-aws.outputs.aws-access-key-id }}
         aws-region: ${{ inputs.aws-region }}
@@ -389,41 +366,21 @@ runs:
       if: inputs.dry-run != 'true' && (inputs.aws-ecr == 'true')
       shell: bash
       env:
-        SERVICE: ${{ steps.init.outputs.service }}
-        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-        TAGS: ${{ steps.version.outputs.tags }}
         DEV_RELEASE: ${{ inputs.dev-release }}
+        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        SERVICE: ${{ steps.init.outputs.service }}
+        TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/ecr-push.sh"
 
     - name: Push Docker image in Google Artifact Registry
       if: inputs.dry-run != 'true' && (inputs.gcp-artifact-repository)
       shell: bash
       env:
-        SERVICE: ${{ steps.init.outputs.service }}
-        GCP_ARTIFACT_REGISTRY: ${{ steps.init.outputs.gcp_artifact_registry }}
         GCP_ACCESS_TOKEN: ${{ steps.login-gcp.outputs.access_token }}
+        GCP_ARTIFACT_REGISTRY: ${{ steps.init.outputs.gcp_artifact_registry }}
+        SERVICE: ${{ steps.init.outputs.service }}
         TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/gar-push.sh"
-
-    # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
-    # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
-    # it does repackage though! (this is for good, bcz pom versions changed)
-    # 'deploy' still runs all earlier phases (validate..verify), so skip checks that already ran in the build job:
-    # checkstyle and enforcer (validate), jacoco (no execution data anyway since tests are skipped)
-    - name: Publish maven to CodeArtifact
-      if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
-      shell: bash
-      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
-
-    # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
-    # since there is no .npmrc file, do publish in npmjs.com npm registry
-    - name: Publish in npmjs
-      if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
-      shell: bash
-      env:
-        NPM_VISIBILITY: ${{ inputs.npm-visibility }}
-        CHANNEL: ${{ steps.release_gen.outputs.channel }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
 
 ## Phase 6 - Git push
 
@@ -434,37 +391,35 @@ runs:
 #        exit 1
 
     # see script for permissions needed to push and how GH_TOKEN is applied
-    # token goes only to the steps that need it: App token, else input github-token, else env GH_TOKEN of the caller
+    # token goes only to the steps that need it: App token, else input github-token
     - name: Git push
       if: inputs.dry-run != 'true' && (inputs.dev-release != 'true')
       shell: bash
       env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token || env.GH_TOKEN }}
-        CHANGELOG_FILE: ${{ inputs.changelog-file }}
+        CHANGELOG_FILE: ${{ steps.release_gen.outputs.changelog_file }}
+        CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         GIT_TAGS: ${{ steps.version.outputs.git_tags }}
-        VERSION: ${{ inputs.version }}
+        NPM_PUBLISH: ${{ inputs.npm-publish }}
         PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
-        CHANNEL: ${{ steps.release_gen.outputs.channel }}
         SERVICE: ${{ steps.init.outputs.service }}
+        VERSION: ${{ inputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/git-push.sh"
 
 ## Phase 7 - GitHub Release
 
     # standard --generate-notes just add one line "**Full Changelog**: https://github.com/agilecustoms/{repo}/compare/v0.1.3...v0.1.4"
     - name: GitHub Release
-      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && inputs.release-gh == 'true' && steps.release_gen.outputs.notes_tmp_file)
+      if: inputs.dry-run != 'true' && (inputs.dev-release != 'true' && fromJSON(steps.release_gen.outputs.config)['release-gh'] && steps.release_gen.outputs.notes_tmp_file)
       shell: bash
       env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token || env.GH_TOKEN }}
+        GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
+        GIT_TAG: ${{ steps.version.outputs.git_tag }}
+        NOTES_FILE: ${{ steps.release_gen.outputs.notes_tmp_file }}
         PRERELEASE: ${{ steps.release_gen.outputs.prerelease }}
-      run: |
-        # GitHub Release, marked as prerelease on a prerelease branch
-        args=()
-        if [ "$PRERELEASE" = "true" ]; then
-          args+=(--prerelease)
-        fi
-        gh release create ${{ steps.version.outputs.git_tag }} --notes-file ${{ steps.release_gen.outputs.notes_tmp_file }} "${args[@]}"
+      run: bash "$GITHUB_ACTION_PATH/scripts/gh-release.sh"
 
 ## Phase 8 - Print summary
 
@@ -493,6 +448,9 @@ outputs:
   git-tag:
     description: "Git tag of the release: version with tag-format applied (e.g. 'v1.2.3')"
     value: ${{ steps.version.outputs.git_tag }}
+  prerelease:
+    description: "'true' for a release from a prerelease branch (e.g. '1.2.3-beta.1'), else 'false'"
+    value: ${{ steps.release_gen.outputs.prerelease }}
   version:
     description: "Newly released version, bare (e.g. '1.2.3'), same as in manifests, S3 path and Docker tag"
     value: ${{ steps.version.outputs.version }}

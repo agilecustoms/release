@@ -109,7 +109,7 @@ jobs:
           path: # where to download artifact(s)
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with: # parameters specific to artifact type(s) being released
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }} # GitHub App to push commit and tags
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -124,7 +124,7 @@ Here you provide company-specific defaults, see comment `# company-specific defa
 For parameters that may vary - you add them in `inputs` section and pass them through,
 see comment `# pass through inputs`.
 For pass-through inputs you can use either same defaults as in `agilecustoms/release`
-(like `floating-tags` default is true) and for others you may want to set your own defaults (like `summary`).
+(like `dev-release` default is false) and for others you may want to set your own defaults (like `summary`).
 
 Especially useful to provide default value for input `config` (release branches, commit types).
 This is the recommended way to have shared release configuration among multiple repos.

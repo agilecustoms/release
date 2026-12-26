@@ -40,7 +40,7 @@ you push your changes to the feature branch, the branch name becomes this dev-re
 - no automated git pushes, so no need for PAT
 - no git tags created, files in branch addressable by branch name
 - `/` gets replaced with `-`, so branch `feature/login` gives version `feature-login`
-- parameter `dev-branch-prefix` (default value is `feature/`) enforces branch naming for dev releases.
+- key `dev-branch-prefix` of `.release.yml` (default value is `feature/`) enforces branch naming for dev releases.
   This is needed for security and automatic resource disposal.
   Set to an empty string to disable such enforcement (not recommended)
 - for each [artifact type](./../artifact-types/index.md), dev-release might have different semantics,
@@ -61,14 +61,13 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1
           aws-role: 'ci/publisher-dev' # see "Security" section below
           aws-s3-bucket: 'mycompany-dist'
           dev-release: true
-          dev-branch-prefix: 'feature/' # default
 ```
 
 Complete examples:
@@ -96,10 +95,10 @@ to deploy both services together, you must create a temporary release of A. This
 ("conventional commits", "version-bump" and "explicit version").
 When `dev-release` is set to `true` it ignores most of the parameters that are used for normal releases.
 These are only parameters respected by dev-release:
-`aws-account`, `aws-ecr`, `aws-region`, `aws-role`, `aws-s3-bucket`, `aws-s3-dir`, `dev-branch-prefix`,
+`aws-account`, `aws-ecr`, `aws-region`, `aws-role`, `aws-s3-bucket`, `aws-s3-dir`, `config` (`dev-branch-prefix`),
 `gcp-artifact-repository`, `gcp-project`, `gcp-region`, `gcp-service-account`, `gcp-workload-identity-provider`
 
-There is no error if `dev-release` used with incompatible parameter (like `tag-format` or `floating-tags`).
+There is no error if `dev-release` used with incompatible parameter (like `version-bump` or `pre-publish-script`).
 General principle: ignore unused parameters,
 so that you can have one [corporate gha wrapper](../best-practices.md#company-specific-gha-release-wrapper)
 for `agilecustoms/release`

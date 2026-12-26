@@ -56,12 +56,22 @@ jobs:
           path: dist
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           npm-publish: true
           pre-publish-script: sed -i -E "s/(envctl-cache-key-)[^\n]+/\1$version/" "action.yml"
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+```
+
+The action uses the Node and npm of the job. Trusted publishing needs npm 11.5.1+ and Node 22.14+:
+current `ubuntu-latest` and `ubuntu-slim` have them, on another runner add a step before `Release`:
+
+```yaml
+- name: Setup Node
+  uses: actions/setup-node@v7
+  with:
+    node-version: 24
 ```
 
 When a developer merges a PR, the Release workflow is triggered:
@@ -71,7 +81,8 @@ When a developer merges a PR, the Release workflow is triggered:
 3. Release job downloads the artifact and calls `agilecustoms/release` action, then action:
    1. generate the next version based on commit messages
    2. call `pre-publish-script` with this version to update cache key in `action.yml`
-   3. update version in `package.json`
+   3. update version in `package.json` (npm publishes this version, so `npm-publish: true` with
+      `update-version-in-manifest: false` fails right after the version generation)
    4. run `npm publish` to publish package in npmjs
    5. push commit and tags to the remote repository
 

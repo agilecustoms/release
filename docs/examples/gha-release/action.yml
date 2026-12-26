@@ -11,28 +11,15 @@ inputs:
       types:
         perf: false
         deps: { release: patch, section: Dependencies }
-  dev-branch-prefix:
-    required: false
-    default: 'feature/'
+      tag-format: ${version}
   dev-release:
     required: false
     default: 'false'
-  floating-tags:
-    required: false
-    default: 'true'
   pre-publish-script:
     required: false
-  release-channel:
-    required: false
-  release-gh:
-    required: false
-    default: 'true'
   summary:
     required: false
     default: '### Released ${version} :pushpin:'
-  tag-format:
-    required: false
-    default: '${version}'
   version:
     required: false
   version-bump:
@@ -43,7 +30,7 @@ runs:
   steps:
     - name: release
       id: release
-      uses: agilecustoms/release@v6
+      uses: agilecustoms/release@v7
       with:
         # company-specific defaults
         aws-account: 123456789012
@@ -55,14 +42,9 @@ runs:
         aws-codeartifact-maven: ${{ inputs.aws-codeartifact-maven }}
         config: ${{ inputs.config }}
         aws-ecr: ${{ inputs.aws-ecr }}
-        dev-branch-prefix: ${{ inputs.dev-branch-prefix }}
         dev-release: ${{ inputs.dev-release }}
-        floating-tags: ${{ inputs.floating-tags }}
         pre-publish-script: ${{ inputs.pre-publish-script }}
-        release-channel: ${{ inputs.release-channel }}
-        release-gh: ${{ inputs.release-gh }}
         summary: ${{ inputs.summary }}
-        tag-format: ${{ inputs.tag-format }}
         version: ${{ inputs.version }}
         version-bump: ${{ inputs.version-bump }}
 

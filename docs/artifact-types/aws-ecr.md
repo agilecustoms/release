@@ -43,7 +43,7 @@ jobs:
         run: docker build -t env-cleanup:latest .
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1
@@ -111,9 +111,8 @@ to set ECR image URL
 This example showcases how to use [explicit version][version-generation-explicit-version].
 Same as for normal release — you run `agilecustoms/release` action with input `version` on protected branch
 and use GitHub environment `release` to access `RELEASE_APP_PRIVATE_KEY` secret.
-In this mode the configuration in `.release.yml` is ignored,
-so if you need to configure a [release channel](../features/floating-tags.md#release-channel-configuration)
-— use `release-channel` input instead
+In this mode commits are not analyzed, but the branch must be one of `branches` in `.release.yml`:
+its [release channel](../features/floating-tags.md#release-channel-configuration) and floating versions apply
 
 ### setup-maven-codeartifact
 
@@ -146,7 +145,8 @@ ECR has two great features:
 - immutable repo with exclusions
 - support lifecycle rules by tag prefix
 
-`agilecustoms/release` action enforces branch name prefix (configured via `dev-branch-prefix`, default is `feature/`)
+`agilecustoms/release` action enforces branch name prefix
+(key `dev-branch-prefix` of `.release.yml`, default is `feature/`)
 
 Combine all together:
 - you can allow your dev team to make dev-releases from `feature/` branches

@@ -29,7 +29,19 @@ jobs:
 
       # shellcheck is preinstalled in GH Ubuntu image
       - name: Lint
-        run: make lint
+        run: make lint-gha lint-sh
+
+  # scripts/*.sh with stubbed CLIs (gh)
+  Unit:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test
+        run: make test
 
   Input-Validation:
     runs-on: ubuntu-slim
@@ -40,10 +52,12 @@ jobs:
           persist-credentials: false
 
 
-      - name: Test 1. Should fail if no token (app-*, github-token, GH_TOKEN) is passed and release-gh is true
+      - name: Test 1. Should fail if no token (app-*, github-token) is passed and release-gh is true
         id: test1
         continue-on-error: true
         uses: ./
+        with:
+          config: 'branches: ["${{ github.ref_name }}"]' # release-gen succeeds, the token check after it fails
 
       - name: Test 1. Verify it failed
         if: steps.test1.outcome != 'failure'
@@ -58,7 +72,6 @@ jobs:
         uses: ./
         with:
           app-private-key: not-a-key
-          release-gh: false
 
       - name: Test 1a. Verify it failed
         if: steps.test1a.outcome != 'failure'
@@ -67,14 +80,13 @@ jobs:
           exit 1
 
 
-      - name: Test 2. Should fail if npm-visibility is neither public nor private
+      - name: Test 2. Should fail if version is passed together with dev-release
         id: test2
         continue-on-error: true
         uses: ./
         with:
-          npm-publish: true
-          npm-visibility: internal
-          release-gh: false
+          dev-release: true
+          version: 1.2.3
 
       - name: Test 2. Verify it failed
         if: steps.test2.outcome != 'failure'
@@ -83,14 +95,14 @@ jobs:
           exit 1
 
 
-      - name: Test 3. Should fail if version is passed together with dev-release
+      # prefix that no branch has, so the test works on any branch
+      - name: Test 3. Should fail if dev-release branch doesn't start with dev-branch-prefix
         id: test3
         continue-on-error: true
         uses: ./
         with:
-          dev-branch-prefix: ''
+          config: 'dev-branch-prefix: no-such-prefix/'
           dev-release: true
-          version: 1.2.3
 
       - name: Test 3. Verify it failed
         if: steps.test3.outcome != 'failure'
@@ -99,14 +111,15 @@ jobs:
           exit 1
 
 
-      # prefix that no branch has, so the test works on any branch
-      - name: Test 4. Should fail if dev-release branch doesn't start with dev-branch-prefix
+      - name: Test 4. Should fail if aws-codeartifact-maven is set without aws-codeartifact-domain
         id: test4
         continue-on-error: true
         uses: ./
         with:
-          dev-branch-prefix: no-such-prefix/
-          dev-release: true
+          aws-account: '123456789012'
+          aws-codeartifact-maven: publish
+          aws-region: us-east-1
+          aws-role: ci/publisher
 
       - name: Test 4. Verify it failed
         if: steps.test4.outcome != 'failure'
@@ -115,16 +128,16 @@ jobs:
           exit 1
 
 
-      - name: Test 5. Should fail if aws-codeartifact-maven is set without aws-codeartifact-domain
+      # s3/ directory means "publish to S3"
+      - name: Test 5. Setup s3/ directory
+        run: mkdir -p s3
+
+      - name: Test 5. Should fail if s3/ exists but aws-account, aws-region and aws-role are not passed
         id: test5
         continue-on-error: true
         uses: ./
         with:
-          aws-account: '123456789012'
-          aws-codeartifact-maven: publish
-          aws-region: us-east-1
-          aws-role: ci/publisher
-          release-gh: false
+          aws-s3-bucket: some-bucket
 
       - name: Test 5. Verify it failed
         if: steps.test5.outcome != 'failure'
@@ -133,17 +146,17 @@ jobs:
           exit 1
 
 
-      # s3/ directory means "publish to S3"
       - name: Test 6. Setup s3/ directory
         run: mkdir -p s3
 
-      - name: Test 6. Should fail if s3/ exists but aws-account, aws-region and aws-role are not passed
+      - name: Test 6. Should fail if s3/ exists but aws-s3-bucket is not passed
         id: test6
         continue-on-error: true
         uses: ./
         with:
-          aws-s3-bucket: some-bucket
-          release-gh: false
+          aws-account: '123456789012'
+          aws-region: us-east-1
+          aws-role: ci/publisher
 
       - name: Test 6. Verify it failed
         if: steps.test6.outcome != 'failure'
@@ -152,18 +165,16 @@ jobs:
           exit 1
 
 
-      - name: Test 7. Setup s3/ directory
-        run: mkdir -p s3
+      # remove s3/ from tests 6, 7: otherwise test fails on missing aws-* inputs, not on the reason under test
+      - name: Test 7. Remove s3/ directory
+        run: rm -rf s3
 
-      - name: Test 7. Should fail if s3/ exists but aws-s3-bucket is not passed
+      - name: Test 7. Should fail if gcp-artifact-repository is set without gcp-project, gcp-region, gcp-service-account and gcp-workload-identity-provider
         id: test7
         continue-on-error: true
         uses: ./
         with:
-          aws-account: '123456789012'
-          aws-region: us-east-1
-          aws-role: ci/publisher
-          release-gh: false
+          gcp-artifact-repository: my-repo
 
       - name: Test 7. Verify it failed
         if: steps.test7.outcome != 'failure'
@@ -172,17 +183,17 @@ jobs:
           exit 1
 
 
-      # remove s3/ from tests 6, 7: otherwise test fails on missing aws-* inputs, not on the reason under test
-      - name: Test 8. Remove s3/ directory
-        run: rm -rf s3
-
-      - name: Test 8. Should fail if gcp-artifact-repository is set without gcp-project, gcp-region, gcp-service-account and gcp-workload-identity-provider
+      # dry run: nothing is published, w/o the check the run succeeds (Test 8a)
+      - name: Test 8. Should fail if npm-publish is set with update-version-in-manifest false
         id: test8
         continue-on-error: true
         uses: ./
         with:
-          gcp-artifact-repository: my-repo
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            update-version-in-manifest: false
+          dry-run: true
+          npm-publish: true
 
       - name: Test 8. Verify it failed
         if: steps.test8.outcome != 'failure'
@@ -190,11 +201,18 @@ jobs:
           echo "Expected failure, got ${{ steps.test8.outcome }}"
           exit 1
 
+      - name: Test 8a. Should pass the same dry run with update-version-in-manifest true (default)
+        uses: ./
+        with:
+          config: 'branches: ["${{ github.ref_name }}"]'
+          dry-run: true
+          npm-publish: true
+
   # Real release (version generation, changelog, manifest update, commit, tags, push) into a local sandbox repo:
   # - the action is checked out into 'action/', workspace root becomes the sandbox repo
   #   (release-gen writes CHANGELOG.md relative to workspace root)
   # - sandbox branch has the same name as the current branch, because release-gen takes the branch from GITHUB_REF
-  # - no GH_TOKEN and release-gh: false, so 'git push' goes to the sandbox 'origin'
+  # - no GH_TOKEN and release-gh: false in config, so 'git push' goes to the sandbox 'origin'
   E2E-Versioning:
     runs-on: ubuntu-latest
     env:
@@ -231,17 +249,20 @@ jobs:
         id: test1
         uses: ./action
         with:
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: '' # do not print "Released v1.0.0" in this workflow's summary
 
       - name: Test 1. Verify version, tags, release commit, CHANGELOG.md and package.json
         env:
           VERSION: ${{ steps.test1.outputs.version }}
           GIT_TAG: ${{ steps.test1.outputs.git-tag }}
+          PRERELEASE: ${{ steps.test1.outputs.prerelease }}
         run: |
           set -x
           [[ "$VERSION" == "1.0.0" ]]
+          [[ "$PRERELEASE" == "false" ]]
           [[ "$GIT_TAG" == "v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "latest v1 v1.0 v1.0.0" ]]
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.0 [skip ci]" ]]
@@ -262,8 +283,9 @@ jobs:
         id: test2
         uses: ./action
         with:
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 2. Verify version and floating tags
@@ -286,13 +308,14 @@ jobs:
           git commit -q -m "fix: second fix"
           git push -q origin "$BRANCH"
 
-      - name: Test 3. Should not update CHANGELOG.md if changelog-file is empty
+      - name: Test 3. Should not update CHANGELOG.md if changelog is false
         id: test3
         uses: ./action
         with:
-          changelog-file: ''
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            changelog: false
+            release-gh: false
           summary: ''
 
       - name: Test 3. Verify v1.0.2 is released and CHANGELOG.md is unchanged
@@ -310,7 +333,7 @@ jobs:
         id: test4
         uses: ./action
         with:
-          dev-branch-prefix: '' # run on any branch
+          config: "dev-branch-prefix: ''" # run on any branch
           dev-release: true
           npm-publish: true # would fail w/o npm credentials if not skipped for dev-release
           # GH_TOKEN is not needed even though release-gh is true (default)
@@ -339,7 +362,7 @@ jobs:
         uses: ./action
         with:
           dry-run: true
-          release-branches: '["${{ github.ref_name }}"]'
+          config: 'branches: ["${{ github.ref_name }}"]'
           # GH_TOKEN is not needed even though release-gh is true (default)
 
       - name: Test 5. Verify version, git tag and nothing is pushed or changed
@@ -419,8 +442,9 @@ jobs:
         id: test1
         uses: ./action
         with:
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 1. Verify tags, outputs and versions in manifests
@@ -450,10 +474,11 @@ jobs:
         id: test2
         uses: ./action
         with:
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            tag-format: release-${version}
+            release-gh: false
           summary: ''
-          tag-format: 'release-${version}'
           version: 2.0.0
 
       - name: Test 2. Verify outputs and versions in manifests
@@ -478,7 +503,9 @@ jobs:
     env:
       BRANCH: ${{ github.ref_name }}
       ORIGIN: ${{ github.workspace }}/../origin.git
-      RELEASE_BRANCHES: '["e2e-main", {"name": "${{ github.ref_name }}", "prerelease": "alpha", "channel": "beta"}]'
+      CONFIG: |
+        branches: ["e2e-main", {"name": "${{ github.ref_name }}", "prerelease": "alpha", "channel": "beta"}]
+        release-gh: false
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -511,16 +538,17 @@ jobs:
         id: test1
         uses: ./action
         with:
-          release-branches: ${{ env.RELEASE_BRANCHES }}
-          release-gh: false
+          config: ${{ env.CONFIG }}
           summary: ''
 
       - name: Test 1. Verify version, tags, git notes and package.json
         env:
           VERSION: ${{ steps.test1.outputs.version }}
+          PRERELEASE: ${{ steps.test1.outputs.prerelease }}
         run: |
           set -x
           [[ "$VERSION" == "1.0.0-alpha.1" ]]
+          [[ "$PRERELEASE" == "true" ]]
           [[ "$(git -C "$ORIGIN" tag | sort | xargs)" == "beta v1.0.0-alpha.1" ]]
           head=$(git -C "$ORIGIN" rev-parse "$BRANCH")
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.1)" == "$head" ]]
@@ -542,8 +570,7 @@ jobs:
         id: test2
         uses: ./action
         with:
-          release-branches: ${{ env.RELEASE_BRANCHES }}
-          release-gh: false
+          config: ${{ env.CONFIG }}
           summary: ''
 
       - name: Test 2. Verify version and channel tag is moved
@@ -568,8 +595,7 @@ jobs:
         id: test3
         uses: ./action
         with:
-          release-branches: ${{ env.RELEASE_BRANCHES }}
-          release-gh: false
+          config: ${{ env.CONFIG }}
           summary: ''
           version-bump: default-patch
 
@@ -580,6 +606,42 @@ jobs:
           set -x
           [[ "$VERSION" == "1.0.0-alpha.3" ]]
           [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.3)" == "$(git -C "$ORIGIN" rev-parse "$BRANCH")" ]]
+
+
+      # the runner has no git identity: the action sets one, also when there is nothing to commit (git note only)
+      - name: Test 4. Setup commit without type and remove git identity
+        run: |
+          git config --global --unset-all user.name || true
+          git config --global --unset-all user.email || true
+          git config --unset-all user.name
+          git config --unset-all user.email
+          git config user.name && exit 1
+          echo 'notes' > NOTES.md
+          git add NOTES.md
+          git -c user.name="Test User" -c user.email="test@example.com" commit -q -m "add notes"
+          git push -q origin "$BRANCH"
+
+      - name: Test 4. Should bump prerelease with nothing to commit (no changelog entry, no manifest update)
+        id: test4
+        uses: ./action
+        with:
+          config: |
+            ${{ env.CONFIG }}
+            update-version-in-manifest: false
+          summary: ''
+          version-bump: default-patch
+
+      - name: Test 4. Verify no release commit, tags and git note on the pushed commit
+        env:
+          VERSION: ${{ steps.test4.outputs.version }}
+        run: |
+          set -x
+          [[ "$VERSION" == "1.0.0-alpha.4" ]]
+          head=$(git -C "$ORIGIN" rev-parse "$BRANCH")
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "add notes" ]]
+          [[ "$(git -C "$ORIGIN" rev-parse v1.0.0-alpha.4)" == "$head" ]]
+          [[ "$(git -C "$ORIGIN" rev-parse beta)" == "$head" ]]
+          grep -q '"beta"' <<< "$(git -C "$ORIGIN" notes --ref semantic-release show "$head")"
 
   # Release commit and push (not version generation):
   # - pre-publish-script changes go into the release commit
@@ -622,8 +684,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$version" > version.txt
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 1. Verify version.txt is updated in release commit
@@ -645,8 +708,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$git_tag" > build-info.txt && git add build-info.txt
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 2. Verify build-info.txt is in release commit
@@ -668,8 +732,9 @@ jobs:
         uses: ./action
         with:
           pre-publish-script: echo "$version" > not-added.txt
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 3. Verify v1.0.2 is released without not-added.txt
@@ -699,8 +764,9 @@ jobs:
         continue-on-error: true
         uses: ./action
         with:
-          release-branches: '["${{ github.ref_name }}"]'
-          release-gh: false
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
           summary: ''
 
       - name: Test 4. Verify it failed
@@ -715,11 +781,70 @@ jobs:
           [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "fix: concurrent fix" ]]
           [[ -z "$(git -C "$ORIGIN" tag -l 'v1.0.3')" ]]
 
+
+      # re-run of a successful release: a fresh checkout of the same commit, the version tag already exists
+      - name: Test 5. Setup the origin state, w/o local tags (Test 4 created them before its push failed)
+        run: |
+          git fetch -q origin "$BRANCH"
+          git reset -q --hard FETCH_HEAD
+          git tag -l | xargs -r git tag -d > /dev/null
+
+      - name: Test 5. Release v1.0.3
+        uses: ./action
+        with:
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+
+      - name: Test 5. Setup the state of a re-run (the commit before the release commit, no local tags)
+        run: |
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+          git reset -q --hard HEAD~1
+          git tag -l | xargs -r git tag -d > /dev/null
+
+      - name: Test 5. Should fail before publishing if the version tag already exists
+        id: test5
+        continue-on-error: true
+        uses: ./action
+        with:
+          pre-publish-script: touch rerun-marker.txt
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+
+      - name: Test 5. Verify it failed before pre-publish-script and nothing is pushed
+        run: |
+          set -x
+          [[ "${{ steps.test5.outcome }}" == "failure" ]]
+          [[ ! -f rerun-marker.txt ]]
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+
+
+      # explicit version is a documented re-release: release generation doesn't stop it, git push does
+      - name: Test 6. Should fail on re-run with explicit version (release commit already on the branch)
+        id: test6
+        continue-on-error: true
+        uses: ./action
+        with:
+          config: |
+            branches: ["${{ github.ref_name }}"]
+            release-gh: false
+          summary: ''
+          version: v1.0.3
+
+      - name: Test 6. Verify it failed and nothing is pushed
+        run: |
+          set -x
+          [[ "${{ steps.test6.outcome }}" == "failure" ]]
+          [[ "$(git -C "$ORIGIN" log -1 --format=%s "$BRANCH")" == "Release version v1.0.3 [skip ci]" ]]
+
   # Required check for PR merge: one stable name instead of listing Input-Validation and every E2E-* job in infrastructure-core
   # if: always() - otherwise when any of them fails this job is skipped, and GitHub treats skipped required check as passed
   Test:
     if: always()
-    needs: [ Input-Validation, E2E-Versioning, E2E-Manifests, E2E-Prerelease, E2E-Release-Commit ]
+    needs: [ Unit, Input-Validation, E2E-Versioning, E2E-Manifests, E2E-Prerelease, E2E-Release-Commit ]
     runs-on: ubuntu-slim
     steps:
       - name: Check results

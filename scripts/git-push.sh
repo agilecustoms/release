@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Commit release changes, (re)create tags and push them atomically along with the branch
-# Inputs (env): CHANGELOG_FILE, GIT_TAG, GIT_TAGS, VERSION, PRERELEASE, CHANNEL, SERVICE, GH_TOKEN (optional)
+# Inputs (env): CHANGELOG_FILE, GIT_TAG, GIT_TAGS, VERSION, PRERELEASE, CHANNEL, SERVICE, GH_TOKEN (optional),
+#   NPM_PUBLISH, CODEARTIFACT_MAVEN (registries published before this step that never take a version twice)
 set -eo pipefail
 
 branch="$GITHUB_REF_NAME"
@@ -12,10 +13,11 @@ sudo chown -R "$(id -un):$(id -gn)" .
 git add -u
 # one legitime new file is CHANGELOG.md, which is created by release-gen step
 [ -f "$CHANGELOG_FILE" ] && git add "$CHANGELOG_FILE"
+# identity for the release commit and the git note of a prerelease channel (a prerelease may have nothing to commit)
+git config --global user.name "github-actions[bot]"
+git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 if ! git diff --cached --quiet; then
   git status --porcelain
-  git config --global user.name "github-actions[bot]"
-  git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git commit -m "Release version $GIT_TAG [skip ci]"
 else
   echo "No changes to commit."
@@ -38,7 +40,7 @@ fi
 
 # To run 'git push' you need write permission
 # Option 1. job permissions: contents: write (not good for protected branches though)
-#  (checkout@v <  6) .git/config is pre-configured with a ${{ github.token }} see misc/.git-config for example
+#  (checkout@v <  6) .git/config is pre-configured with a ${{ github.token }}
 #  (checkout@v >= 6) credentials in a separate file under $RUNNER_TEMP
 # Option 2. use an explicit token (GitHub App token or PAT) passed as env variable 'GH_TOKEN'
 #  => need to apply it to make 'git push' work, but first need to undo checkout@v5/6 configs as they might "win"
@@ -62,8 +64,17 @@ fi
 # shellcheck disable=SC2086 # $refs is a space-separated list of refspecs
 if ! git push --atomic origin "$branch" $refs; then
   # git's own hint ("use 'git pull' before pushing again") is misleading in CI, so explain the common case
-  if git fetch -q origin "$branch" 2>/dev/null && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
-    echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way"
+  fetched=false
+  git fetch -q origin "$branch" 2>/dev/null && fetched=true
+  if $fetched && [ "$(git log -1 --format=%s FETCH_HEAD)" = "Release version $GIT_TAG [skip ci]" ]; then
+    # re-run of a successful run (explicit version: release generation doesn't stop it), its release commit is there
+    echo "::error title=Release aborted: $GIT_TAG already released::'$branch' already has the release commit of $GIT_TAG (an earlier attempt of this run?), nothing was pushed"
+  elif $fetched && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
+    # the newer run computes the same version: npm and CodeArtifact refuse it, so it can't release this one
+    published=$( { [ "${NPM_PUBLISH:-}" = true ] && echo npm; [ "${CODEARTIFACT_MAVEN:-}" = publish ] && echo CodeArtifact; true; } | paste -sd, - )
+    next="The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way"
+    [ -n "$published" ] && next="This run already published $GIT_TAG to $published, which never take a version twice: the run for the newer commit fails there. Release the next version: explicit input version (ex: the next patch) or a commit that bumps higher (feat: for a minor)"
+    echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). $next"
     echo "Commits pushed to '$branch' during release:"
     git log --format='  %h %s (%an, %cd)' --date=format:'%H:%M:%S' HEAD..FETCH_HEAD
   else

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate inputs, infer defaults
-# Inputs (env): VERSION, DEV_RELEASE, DEV_BRANCH_PREFIX, AWS_ACCOUNT, AWS_REGION, AWS_ROLE, AWS_ECR,
+# Inputs (env): VERSION, DEV_RELEASE, AWS_ACCOUNT, AWS_REGION, AWS_ROLE, AWS_ECR,
 #  AWS_CODEARTIFACT_MAVEN, AWS_CODEARTIFACT_DOMAIN, AWS_S3_BUCKET,
 #  GCP_ARTIFACT_REPOSITORY, GCP_PROJECT, GCP_REGION, GCP_SERVICE_ACCOUNT, GCP_WORKLOAD_IDENTITY_PROVIDER
 # Outputs: service, aws_s3 (only if s3/ directory exists), gcp_artifact_registry and gcp_service_account (only if GCP_ARTIFACT_REPOSITORY)
@@ -14,14 +14,6 @@ fi
 # GITHUB_REPOSITORY has a format of 'company/service'
 service="${GITHUB_REPOSITORY#*/}"
 echo "service=$service" >> "$GITHUB_OUTPUT"
-
-if [ "$DEV_RELEASE" = "true" ] && [ -n "$DEV_BRANCH_PREFIX" ]; then
-  branch="${GITHUB_REF#refs/heads/}"
-  if [[ "$branch" != "$DEV_BRANCH_PREFIX"* ]]; then
-    echo "Error: current branch '$branch' must start with '$DEV_BRANCH_PREFIX' when dev-release is true" >&2
-    exit 1
-  fi
-fi
 
 if [ -d s3 ]; then
   echo "aws_s3=true" >> "$GITHUB_OUTPUT"

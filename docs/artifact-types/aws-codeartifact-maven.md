@@ -32,7 +32,7 @@ jobs:
         uses: actions/download-artifact@v8
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1
@@ -75,6 +75,10 @@ When a developer merges a PR, the Release workflow is triggered:
       `distributionManagement` section and find matching section `<server>`
       (with credentials) in `settings.xml` prepared by `setup-maven-codeartifact` action
    5. push git commit and tags to the remote repository
+
+Maven commands run with the project's wrapper `./mvnw` if it is in the repo, else with `mvn` of the runner.
+Runner `ubuntu-slim` has no Maven: there add the wrapper (`mvn wrapper:wrapper`) or run the Release job
+on `ubuntu-latest`
 
 ### setup-maven-codeartifact
 

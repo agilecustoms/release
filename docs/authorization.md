@@ -53,7 +53,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           github-token: ${{ secrets.GH_TOKEN }} # secret can have any name, use `GH_TOKEN` for consistency
 ```
@@ -71,7 +71,7 @@ Step-by-step: [GitHub App setup](./github-app.md)
 
 ```yaml
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -150,7 +150,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1
@@ -196,7 +196,7 @@ jobs:
           persist-credentials: false
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           github-token: ${{ secrets.GH_TOKEN }} # your PAT
 ```
@@ -206,10 +206,9 @@ jobs:
 You have a choice **how to pass this PAT**:
 
 Option 1 (recommended): pass PAT in `agilecustoms/release` input `github-token`
-(deprecated: env variable `GH_TOKEN`)
 ```yaml
 - name: Release
-  uses: agilecustoms/release@v6
+  uses: agilecustoms/release@v7
   with:
      github-token: ${{ secrets.GH_TOKEN }}
 ```
@@ -222,7 +221,7 @@ Option 2: pass PAT in `actions/checkout` `token` parameter
     token: ${{ secrets.GH_TOKEN }}
 ```
 
-You must use Option 1 to make a GH release (input `release-gh` is `true` by default).
+You must use Option 1 to make a GH release (key `release-gh` of `.release.yml` is `true` by default).
 If not use GH releases, you can choose Option 1 or 2, but Option 1 is still recommended —
 it limits write access to the steps of `agilecustoms/release` that push and create GH release.
 In Option 2 all steps (after checkout) effectively have permission to commit and push in protected branch

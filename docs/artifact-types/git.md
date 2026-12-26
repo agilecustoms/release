@@ -17,18 +17,11 @@ _Note: all examples use shared patterns: two workflows: Build and Release
 
 Example: [terraform-aws-ci-builder](https://github.com/agilecustoms/terraform-aws-ci-builder)
 
-[build.yml](https://github.com/agilecustoms/terraform-aws-ci-builder/blob/main/.github/workflows/build.yml)
+[.release.yml](https://github.com/agilecustoms/terraform-aws-ci-builder/blob/main/.release.yml)
 ```yaml
-jobs:
-  # ...
-  Release:
-    # ...
-    steps:
-      # ...
-      - name: Release
-        uses: agilecustoms/release@v6
-        with:
-          floating-tags: false
+branches:
+  - main
+floating-tags: false
 ```
 When publish in Terraform registry you can't use floating tags (`latest`, `1`, `1.2`).
 For corporate terraform modules hosted in private GH repos you still can use floating tags
@@ -45,7 +38,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
 ```
 
 ## Node.js GitHub Action
@@ -86,7 +79,7 @@ jobs:
         # after this we have changes in file dist/index.js
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
 ```
 
 When a developer merges a PR, the Release workflow is triggered:
@@ -104,7 +97,7 @@ and run `agilecustoms/release` action in `dev-release` mode on this branch.
 Git acts like glue for all other artifacts: branch `feature/login` becomes `feature-login` version.
 IaC files such as Terraform are accessible via `?ref=feature/login`
 
-Input `dev-branch-prefix` (default is `feature/`) enforces that only branches with this prefix
+Key `dev-branch-prefix` of `.release.yml` (default is `feature/`) enforces that only branches with this prefix
 can run `agilecustoms/release` in dev-release mode.
 This helps with [security][dev-release-security] and auto cleanup
 
