@@ -1,5 +1,18 @@
 # Changelog
 
+## [7.0.0-beta.28](https://github.com/agilecustoms/release/compare/v7.0.0-beta.27...v7.0.0-beta.28) (2026-12-26)
+
+### Build System
+
+* **deps:** release-gen v7.0.0 instead of the beta channel, setup-maven-codeartifact v2.5.12, publish-s3 v2.2.29 ([d7acaad](https://github.com/agilecustoms/release/commit/d7acaad0018f098835eaf9bee58a97240d2df686))
+* lefthook.yml maps changed files to lint and test targets [skip ci] ([8677031](https://github.com/agilecustoms/release/commit/867703174e6a37fc8968008ad919c12e9cc7f5d1))
+* lint target renamed to lint-gha lint-sh [skip ci] ([a033180](https://github.com/agilecustoms/release/commit/a033180b6c23aaeda20f9972be4bd47d21e0b8a4))
+
+### Documentation
+
+* release@v7 in docs and examples, next publishes prereleases ([7fc54cb](https://github.com/agilecustoms/release/commit/7fc54cb6f1f78e7ef33bfc45dcbeb6a00c6553fd))
+
+
 ## [7.0.0-beta.27](https://github.com/agilecustoms/release/compare/v7.0.0-beta.26...v7.0.0-beta.27) (2026-12-20)
 
 ### Documentation
