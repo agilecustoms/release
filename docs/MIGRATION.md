@@ -37,7 +37,11 @@ Steps:
 8. input `python-version` is removed (it was never used): drop it
 9. input `npm-visibility` is removed: npm takes the access from `package.json`. A scoped package that was published
    with the default `public` needs `"publishConfig": { "access": "public" }` in `package.json`
-10. switch to `agilecustoms/release@v7`
+10. the action doesn't set up Node 24 anymore: npm steps and `pre-publish-script` use the Node of the job.
+    `npm-publish` with trusted publishing needs npm 11.5.1+ and Node 22.14+: current `ubuntu-latest` and `ubuntu-slim`
+    have them. On a self-hosted runner or after `actions/setup-node` with an older version,
+    add `actions/setup-node` with `node-version: 24` before the action
+11. switch to `agilecustoms/release@v7`
 
 ## v5 -> v6
 

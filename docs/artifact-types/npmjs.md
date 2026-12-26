@@ -64,6 +64,16 @@ jobs:
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 ```
 
+The action uses the Node and npm of the job. Trusted publishing needs npm 11.5.1+ and Node 22.14+:
+current `ubuntu-latest` and `ubuntu-slim` have them, on another runner add a step before `Release`:
+
+```yaml
+- name: Setup Node
+  uses: actions/setup-node@v7
+  with:
+    node-version: 24
+```
+
 When a developer merges a PR, the Release workflow is triggered:
 1. Build and Release can be organized as two jobs in the same workflow or as two separate workflows,
    see [Best practices][best-practices-build-and-release]
