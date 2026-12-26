@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.1-beta.1](https://github.com/agilecustoms/release/compare/v7.0.0...v7.0.1-beta.1) (2026-12-26)
+
+### Miscellaneous
+
+* release@v7 instead of the beta channel ([3e4b2b2](https://github.com/agilecustoms/release/commit/3e4b2b2294fed323c930a563173418fa7fd68ead))
+
+
 ## [7.0.0](https://github.com/agilecustoms/release/compare/v6.4.0...v7.0.0) (2026-12-26)
 
 ### ⚠ BREAKING CHANGES
