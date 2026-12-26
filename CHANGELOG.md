@@ -1,5 +1,77 @@
 # Changelog
 
+## [7.0.0](https://github.com/agilecustoms/release/compare/v6.4.0...v7.0.0) (2026-12-26)
+
+### ⚠ BREAKING CHANGES
+
+* dev-branch-prefix input removed, key of .release.yml
+* update-version-in-manifest input removed, key of .release.yml
+* release-gh input removed, key release-gh of .release.yml
+* npm-visibility input removed, npm takes the access from publishConfig.access of package.json
+* python-version input removed, it was never used
+* no Node 24 setup, npm steps use the Node of the job
+* default java-version is 25
+* inputs release-branches, release-plugins, release-channel, tag-format, floating-tags, changelog-file, changelog-title and env GH_TOKEN removed
+
+### Features
+
+* default java-version is 25 ([98d30b3](https://github.com/agilecustoms/release/commit/98d30b31e448b80309a78c83be8ee76caf840548))
+* default python-version is 3.15 ([33f3583](https://github.com/agilecustoms/release/commit/33f3583613ca752267c69223b1a02ae72d57b273))
+* dev-branch-prefix input removed, key of .release.yml ([e3c6b3e](https://github.com/agilecustoms/release/commit/e3c6b3e168db26032e3142834fa41d0c1c50639f))
+* inputs release-branches, release-plugins, release-channel, tag-format, floating-tags, changelog-file, changelog-title and env GH_TOKEN removed ([0330d03](https://github.com/agilecustoms/release/commit/0330d034c14d9ad0bf72c93a65da89f55cfb1a0e))
+* no Node 24 setup, npm steps use the Node of the job ([f446551](https://github.com/agilecustoms/release/commit/f44655187cad06fd118abc6717c79f901094770b))
+* npm-visibility input removed, npm takes the access from publishConfig.access of package.json ([f92215c](https://github.com/agilecustoms/release/commit/f92215c1bd1fb6a86fca8311f532147cd1b67c05))
+* output prerelease, true for a release from a prerelease branch ([0a8c4f6](https://github.com/agilecustoms/release/commit/0a8c4f64783ffa8e04466910010cb281db41b42d))
+* python-version input removed, it was never used ([69b4bf5](https://github.com/agilecustoms/release/commit/69b4bf5a38e6c22f2df80df932de39952a350e77))
+* release-gh input removed, key release-gh of .release.yml ([af57d90](https://github.com/agilecustoms/release/commit/af57d903d5b7fb8219b4243dfe6a58ba2a1a8231))
+* release-gh read from the config output of release-gen, which runs on every release ([803522f](https://github.com/agilecustoms/release/commit/803522f1ef294e4cd2b3631c0820747c9540ca14))
+* update-version-in-manifest input removed, key of .release.yml ([c8985f5](https://github.com/agilecustoms/release/commit/c8985f5400994f2c07bdf1abcbb93c11b9c84674))
+
+### Bug Fixes
+
+* a maintenance release is not marked latest on GitHub ([3215b1f](https://github.com/agilecustoms/release/commit/3215b1fa4bfdcdb6440fd2f08d26054dd1c25869))
+* branch moved during a release that published to npm or CodeArtifact: say the newer run fails, release the next version ([30a85a0](https://github.com/agilecustoms/release/commit/30a85a04257762117036c0d625d0ee78478c4db0))
+* clear error for pom.xml w/o mvnw on a runner w/o Maven (ubuntu-slim) ([7bc70b9](https://github.com/agilecustoms/release/commit/7bc70b9e32354e5aa79e4467646a32d86320fb39))
+* hint to release the next version when npm or CodeArtifact already has it (failed release, branch moved) ([ee15b53](https://github.com/agilecustoms/release/commit/ee15b531d154dfddbd7afdc8ee84f758da7d667e))
+* long release notes test, pass the notes as a file (Linux limits one env variable to 128 KB) ([53d7147](https://github.com/agilecustoms/release/commit/53d71475fe04aee9de0381695bf96232e6d4b4ca))
+* no "template is not valid" error after a release-gen failure ([4152aef](https://github.com/agilecustoms/release/commit/4152aefacfc07c42b07969ef3ef21766e9e3da30))
+* npm on a maintenance branch failed, the channel 1.x.x is not a valid npm label (now release-1.x.x) ([7228689](https://github.com/agilecustoms/release/commit/72286897e68f05560d3674232b77015b182c32f3))
+* npm-publish with update-version-in-manifest false published an old version, now fails fast ([6672f8f](https://github.com/agilecustoms/release/commit/6672f8fe805a1eb231e0daef96e8b4134464f82c))
+* prerelease with nothing to commit failed on the git note (no git identity) ([dde154b](https://github.com/agilecustoms/release/commit/dde154b0481fb63f91f7045bcbdbd6f7fcbcd1d0))
+* pyproject.toml version is set only in [project] or [tool.poetry] ([697d6cc](https://github.com/agilecustoms/release/commit/697d6cc2ff579e89678818c1b51cd21fd7808e0e))
+* re-run after npm published failed, npm's E409 'previously staged version' wasn't recognized ([f5c899c](https://github.com/agilecustoms/release/commit/f5c899c170197cf04e68de9fb9f516f0c766cd0b))
+* release notes over the GitHub limit (125000 characters) failed the GitHub release ([0b830c6](https://github.com/agilecustoms/release/commit/0b830c64e5b57566c9996b2951ee7129d4ff65d2))
+* say "already released" when a re-run finds its own release commit on the branch ([395025b](https://github.com/agilecustoms/release/commit/395025bab0b222450ffb590b6a8b222fb4e0983c))
+
+### Build System
+
+* **deps:** bump publish-s3 to v2.2.28 ([53aa3c5](https://github.com/agilecustoms/release/commit/53aa3c5e69e8338f86267f0aaf0435e9c5cd1ebd))
+* **deps:** release-gen v7.0.0 instead of the beta channel, setup-maven-codeartifact v2.5.12, publish-s3 v2.2.29 ([d7acaad](https://github.com/agilecustoms/release/commit/d7acaad0018f098835eaf9bee58a97240d2df686))
+* lefthook.yml maps changed files to lint and test targets [skip ci] ([8677031](https://github.com/agilecustoms/release/commit/867703174e6a37fc8968008ad919c12e9cc7f5d1))
+* lint target renamed to lint-gha lint-sh [skip ci] ([a033180](https://github.com/agilecustoms/release/commit/a033180b6c23aaeda20f9972be4bd47d21e0b8a4))
+* release@v6 instead of the beta channel ([ba978d1](https://github.com/agilecustoms/release/commit/ba978d1e0b110487b1641387200745b4ca3ab5e5))
+
+### Documentation
+
+* an existing version tag stops the release before publishing (release-gen 7.0.0-beta.10) ([ad3a323](https://github.com/agilecustoms/release/commit/ad3a323415bc3b76b3f1e574ead5479010c7b7e9))
+* new cover image, with Google Cloud and planned artifact types ([c23adc8](https://github.com/agilecustoms/release/commit/c23adc8e2b18b90e0b3a8e072885642671529c90))
+* npm scenario results (X65-X69), finding F18 ([32c0924](https://github.com/agilecustoms/release/commit/32c092421a921d9ba949672332506b9bc5cd17a1))
+* release@v7 in docs and examples, next publishes prereleases ([7fc54cb](https://github.com/agilecustoms/release/commit/7fc54cb6f1f78e7ef33bfc45dcbeb6a00c6553fd))
+* scenario checklist of release v7 testing with results and findings ([133e52f](https://github.com/agilecustoms/release/commit/133e52f92612fb4338ee1a6484f96f164004cf5e))
+* scenario checklist, F20 fixed (P17, P19 rerun), no failing or blocked scenarios ([118d8cc](https://github.com/agilecustoms/release/commit/118d8ccc8f5ffefb64a2fbcd9d0b0292ea919ed6))
+* scenario test results after the fixes, X/W/S groups, findings F15-F17 ([5fcf3b8](https://github.com/agilecustoms/release/commit/5fcf3b801fb8329f22425eb81619ab4e740c41b6))
+* scenario test results, findings F15-F17 fixed, no failing scenarios left ([a604537](https://github.com/agilecustoms/release/commit/a604537be4b27d5caecf3cdd599c65394629f1f4))
+* v7 migration guide and npmjs: the action uses the Node of the job, Node 24 is not set up ([ebaa786](https://github.com/agilecustoms/release/commit/ebaa786c60b97ce040235f358cd0fa0bfd9a4463))
+
+### Miscellaneous
+
+* env and with keys of action.yml steps in alphabetical order ([81e9551](https://github.com/agilecustoms/release/commit/81e9551e81d72f9a65f83ff2ae0b36d86c50d121))
+* publish to npm and CodeArtifact first, their failures come before S3, ECR and GAR ([8928bd5](https://github.com/agilecustoms/release/commit/8928bd599a9e4cc5d3ca3123a82b6166405fcb49))
+* release the "already released" message fix, the previous commit skipped CI ([b54ed13](https://github.com/agilecustoms/release/commit/b54ed13bda2ac45e55902d1316d8599fa4cd07cd))
+* release@beta to test release v7 ([9530640](https://github.com/agilecustoms/release/commit/9530640131addaa1e75a6f02414b7d5e366a6858))
+* remove the sample git configs of checkout v5 and v6 from misc/ ([d93ec8c](https://github.com/agilecustoms/release/commit/d93ec8cee6ac601bef3a0a98b963913efffcdb2b))
+
+
 ## [7.0.0-beta.29](https://github.com/agilecustoms/release/compare/v7.0.0-beta.28...v7.0.0-beta.29) (2026-12-26)
 
 ### Documentation
