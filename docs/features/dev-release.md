@@ -61,7 +61,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1

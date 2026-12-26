@@ -30,7 +30,7 @@ runs:
   steps:
     - name: release
       id: release
-      uses: agilecustoms/release@v6
+      uses: agilecustoms/release@v7
       with:
         # company-specific defaults
         aws-account: 123456789012

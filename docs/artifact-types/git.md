@@ -38,7 +38,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
 ```
 
 ## Node.js GitHub Action
@@ -79,7 +79,7 @@ jobs:
         # after this we have changes in file dist/index.js
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
 ```
 
 When a developer merges a PR, the Release workflow is triggered:

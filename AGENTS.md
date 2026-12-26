@@ -39,16 +39,16 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
   (action, runtime, library: ex Node, Java, `setup-uv`), update examples and docs right away,
   even if the real repo is behind. When a real repo changes how it releases,
   check that the example and the doc text about it still agree.
-  Examples call `agilecustoms/release@v6` with explicit inputs
+  Examples call `agilecustoms/release@v7` with explicit inputs
   (or `mycompany/gha-release`), not agilecustoms internals
 - a high-level rule (best-practices.md, authorization.md, README) and a specific doc must agree: fix both or neither
 
 ## Action versions
 
-`action.yml` pins every action it uses to an exact version (`agilecustoms/release-gen@v6.0.0`, not `@v6`
+`action.yml` pins every action it uses to an exact version (`agilecustoms/release-gen@v7.0.0`, not `@v7`
 or a branch): a release of this action is reproducible, and a release of a dependency never changes it.
 A bump is an explicit commit (`build(deps):`). The one floating pin allowed is `@beta`, on `next` only,
-while a prerelease of a dependency is being tested (ex: `release-gen@beta` before its 6.0.0)
+while a prerelease of a dependency is being tested (ex: `release-gen@beta` before its 7.0.0)
 
 ## Development
 

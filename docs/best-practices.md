@@ -109,7 +109,7 @@ jobs:
           path: # where to download artifact(s)
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with: # parameters specific to artifact type(s) being released
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }} # GitHub App to push commit and tags
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

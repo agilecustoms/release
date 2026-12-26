@@ -53,7 +53,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           github-token: ${{ secrets.GH_TOKEN }} # secret can have any name, use `GH_TOKEN` for consistency
 ```
@@ -71,7 +71,7 @@ Step-by-step: [GitHub App setup](./github-app.md)
 
 ```yaml
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -150,7 +150,7 @@ jobs:
     steps:
       # ...
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           aws-account: ${{ vars.AWS_ACCOUNT_DIST }}
           aws-region: us-east-1
@@ -196,7 +196,7 @@ jobs:
           persist-credentials: false
 
       - name: Release
-        uses: agilecustoms/release@v6
+        uses: agilecustoms/release@v7
         with:
           github-token: ${{ secrets.GH_TOKEN }} # your PAT
 ```
@@ -208,7 +208,7 @@ You have a choice **how to pass this PAT**:
 Option 1 (recommended): pass PAT in `agilecustoms/release` input `github-token`
 ```yaml
 - name: Release
-  uses: agilecustoms/release@v6
+  uses: agilecustoms/release@v7
   with:
      github-token: ${{ secrets.GH_TOKEN }}
 ```
