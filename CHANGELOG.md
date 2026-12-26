@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.0-beta.29](https://github.com/agilecustoms/release/compare/v7.0.0-beta.28...v7.0.0-beta.29) (2026-12-26)
+
+### Documentation
+
+* new cover image, with Google Cloud and planned artifact types ([c23adc8](https://github.com/agilecustoms/release/commit/c23adc8e2b18b90e0b3a8e072885642671529c90))
+
+
 ## [7.0.0-beta.28](https://github.com/agilecustoms/release/compare/v7.0.0-beta.27...v7.0.0-beta.28) (2026-12-26)
 
 ### Build System
