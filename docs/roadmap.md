@@ -6,7 +6,6 @@ Next:
 - publish in AWS CodeArtifact. Every artifact type will require a corresponding GH action like
   [setup-maven-codeartifact][setup-maven-codeartifact]
   - Python packages (pip and Twine)
-  - npm
   - Gradle
 - input `version-bump` to take two more options: `minor` and `patch`.
   Requires custom conventional-commits config with custom minor/patch triggers to "ignore" accidental `fix:`,

@@ -15,7 +15,7 @@ Failures happen. What to do if a release action fails?
     2. run a custom script to update arbitrary files
 5. **Publish artifacts**, in this order:
     1. npm
-    2. AWS CodeArtifact (Maven)
+    2. AWS CodeArtifact (npm, Maven)
     3. AWS S3
     4. AWS ECR
     5. Google Artifact Registry

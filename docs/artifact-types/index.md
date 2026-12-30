@@ -11,5 +11,6 @@
 |------------|--------|----------------------------------------------------------|
 | java       | maven  | ✅ [AWS CodeArtifact](./aws-codeartifact-maven.md)       |
 | javascript | npm    | ✅ [npmjs.com](./npmjs.md)                               |
+| javascript | npm    | ✅ [AWS CodeArtifact](./aws-codeartifact-npm.md)         |
 | python     | poetry | ⚪ just update version in `pyproject.toml`               |
 | python     | uv     | ⚪ just update version in `pyproject.toml` and `uv.lock` |

@@ -31,6 +31,7 @@ This is especially useful in microservices where the release is a _binary_ + _Ia
 | [AWS S3][aws-s3]                                 | ✅            | ✅          | ✅          | ✅           |
 | [AWS ECR][aws-ecr]                               | ✅            | ✅          | ✅          | ✅           |
 | [AWS CodeArtifact maven][aws-codeartifact-maven] | ❌️            | ⚠️          | ❌️          | N/A          |
+| [AWS CodeArtifact npm][aws-codeartifact-npm]     | ✅            | ⚠️          | ❌️          | N/A          |
 | [GCP Artifact Registry][gcp-artifact-registry]   | ✅            | ✅          | ⚠️          | ✅           |
 | [npmjs][npmjs]                                   | ✅            | ⚠️          | ❌️          | N/A          |
 
@@ -109,6 +110,8 @@ _There are no required inputs. The action only controls that the combination of 
 | aws-account                    |                   | AWS account to publish artifacts to                            |
 | aws-codeartifact-domain        |                   | AWS CodeArtifact domain name, e.g., `mycompany`                |
 | aws-codeartifact-maven         |                   | `build` or `publish`, see details                              |
+| aws-codeartifact-npm           | false             | If true, publish npm package, [example][aws-codeartifact-npm]  |
+| aws-codeartifact-npm-repository | npm              | CodeArtifact repository, used with `aws-codeartifact-npm`      |
 | aws-codeartifact-repository    | maven             | CodeArtifact repository, used with `aws-codeartifact-maven`    |
 | aws-ecr                        |                   | If true, push docker image to AWS ECR, [example][aws-ecr]      |
 | aws-region                     |                   | AWS region                                                     |
@@ -219,6 +222,7 @@ This project is released under the [MIT License](./LICENSE)
 [artifact-types]: ./docs/artifact-types/index.md
 [authorization]: ./docs/authorization.md
 [aws-codeartifact-maven]: ./docs/artifact-types/aws-codeartifact-maven.md
+[aws-codeartifact-npm]: ./docs/artifact-types/aws-codeartifact-npm.md
 [aws-ecr]: ./docs/artifact-types/aws-ecr.md
 [aws-s3]: ./docs/artifact-types/aws-s3.md
 [floating-tags]: ./docs/features/floating-tags.md

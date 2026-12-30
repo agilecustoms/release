@@ -208,6 +208,23 @@ jobs:
           dry-run: true
           npm-publish: true
 
+
+      - name: Test 9. Should fail if aws-codeartifact-npm is set without aws-codeartifact-domain
+        id: test9
+        continue-on-error: true
+        uses: ./
+        with:
+          aws-account: '123456789012'
+          aws-codeartifact-npm: true
+          aws-region: us-east-1
+          aws-role: ci/publisher
+
+      - name: Test 9. Verify it failed
+        if: steps.test9.outcome != 'failure'
+        run: |
+          echo "Expected failure, got ${{ steps.test9.outcome }}"
+          exit 1
+
   # Real release (version generation, changelog, manifest update, commit, tags, push) into a local sandbox repo:
   # - the action is checked out into 'action/', workspace root becomes the sandbox repo
   #   (release-gen writes CHANGELOG.md relative to workspace root)

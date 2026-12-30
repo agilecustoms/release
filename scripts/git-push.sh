@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Commit release changes, (re)create tags and push them atomically along with the branch
 # Inputs (env): CHANGELOG_FILE, GIT_TAG, GIT_TAGS, VERSION, PRERELEASE, CHANNEL, SERVICE, GH_TOKEN (optional),
-#   NPM_PUBLISH, CODEARTIFACT_MAVEN (registries published before this step that never take a version twice)
+#   NPM_PUBLISH, CODEARTIFACT_MAVEN, CODEARTIFACT_NPM (registries published before this step that never take a version twice)
 set -eo pipefail
 
 branch="$GITHUB_REF_NAME"
@@ -71,7 +71,7 @@ if ! git push --atomic origin "$branch" $refs; then
     echo "::error title=Release aborted: $GIT_TAG already released::'$branch' already has the release commit of $GIT_TAG (an earlier attempt of this run?), nothing was pushed"
   elif $fetched && [ -n "$(git rev-list HEAD..FETCH_HEAD)" ]; then
     # the newer run computes the same version: npm and CodeArtifact refuse it, so it can't release this one
-    published=$( { [ "${NPM_PUBLISH:-}" = true ] && echo npm; [ "${CODEARTIFACT_MAVEN:-}" = publish ] && echo CodeArtifact; true; } | paste -sd, - )
+    published=$( { [ "${NPM_PUBLISH:-}" = true ] && echo npm; { [ "${CODEARTIFACT_MAVEN:-}" = publish ] || [ "${CODEARTIFACT_NPM:-}" = true ]; } && echo CodeArtifact; true; } | paste -sd, - )
     next="The workflow run for the newer commit should release everything together. If there is no such run (e.g. [skip ci]) or it fails - re-run that one or push again, re-running this run would fail the same way"
     [ -n "$published" ] && next="This run already published $GIT_TAG to $published, which never take a version twice: the run for the newer commit fails there. Release the next version: explicit input version (ex: the next patch) or a commit that bumps higher (feat: for a minor)"
     echo "::error title=Release aborted: '$branch' changed during release::Commits were pushed to '$branch' while this release was running, so nothing was pushed (no release commit, no tags). $next"

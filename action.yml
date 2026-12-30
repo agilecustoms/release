@@ -20,8 +20,16 @@ inputs:
   aws-codeartifact-maven:
     description: 'Two possible values: build and publish. publish - publish maven artifacts to AWS CodeArtifact, build - just access CodeArtifact to update version in pom.xml'
     required: false
+  aws-codeartifact-npm:
+    description: 'If true, then publish npm package to AWS CodeArtifact'
+    required: false
+    default: 'false'
+  aws-codeartifact-npm-repository:
+    description: 'CodeArtifact repository name for npm package, e.g., `npm`'
+    required: false
+    default: 'npm'
   aws-codeartifact-repository:
-    description: 'CodeArtifact repository name, e.g., `maven`'
+    description: 'CodeArtifact repository name for maven artifacts, e.g., `maven`'
     required: false
     default: 'maven'
   aws-ecr:
@@ -147,6 +155,7 @@ runs:
         AWS_ACCOUNT: ${{ inputs.aws-account }}
         AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
         AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
+        AWS_CODEARTIFACT_NPM: ${{ inputs.aws-codeartifact-npm }}
         AWS_ECR: ${{ inputs.aws-ecr }}
         AWS_REGION: ${{ inputs.aws-region }}
         AWS_ROLE: ${{ inputs.aws-role }}
@@ -193,11 +202,11 @@ runs:
         fi
 
     # npm publishes the version in package.json: w/o update-version-in-manifest it would publish an old version
-    - name: Validate npm-publish
-      if: inputs.npm-publish == 'true' && !fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest']
+    - name: Validate npm publish
+      if: (inputs.npm-publish == 'true' || inputs.aws-codeartifact-npm == 'true') && inputs.dev-release != 'true' && !fromJSON(steps.release_gen.outputs.config)['update-version-in-manifest']
       shell: bash
       run: |
-        echo "Error: npm-publish needs update-version-in-manifest: true, npm publishes the version in package.json" >&2; exit 1
+        echo "Error: npm-publish and aws-codeartifact-npm need update-version-in-manifest: true, npm publishes the version in package.json" >&2; exit 1
 
     # release-gh is a key of the configuration, known only after release generation (dev-release: no GH release)
     - name: Validate GH token
@@ -219,7 +228,7 @@ runs:
 ## Phase 3.1 - Log in AWS
 
     - name: Log in AWS
-      if: inputs.dry-run != 'true' && (steps.init.outputs.aws_s3 || inputs.aws-ecr == 'true' || inputs.aws-codeartifact-maven)
+      if: inputs.dry-run != 'true' && (steps.init.outputs.aws_s3 || inputs.aws-ecr == 'true' || inputs.aws-codeartifact-maven || inputs.aws-codeartifact-npm == 'true')
       id: login-aws
       uses: aws-actions/configure-aws-credentials@v6
       with:
@@ -324,7 +333,7 @@ runs:
 
 ## Phase 5 - Publish artifacts
 
-    # npm and CodeArtifact Maven first: they never take a version twice (a new commit can't publish it again),
+    # npm and CodeArtifact first: they never take a version twice (a new commit can't publish it again),
     # so their failures (often permissions) come before S3, ECR and GAR, which a re-run overwrites
 
     # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
@@ -336,6 +345,18 @@ runs:
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
         VERSION: ${{ steps.version.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
+
+    - name: Publish npm to CodeArtifact
+      if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-npm == 'true' && inputs.dev-release != 'true')
+      shell: bash
+      env:
+        AWS_ACCOUNT: ${{ inputs.aws-account }}
+        AWS_REGION: ${{ inputs.aws-region }}
+        CHANNEL: ${{ steps.release_gen.outputs.channel }}
+        CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
+        CODEARTIFACT_REPOSITORY: ${{ inputs.aws-codeartifact-npm-repository }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/npm-codeartifact-publish.sh"
 
     # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
     # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
@@ -399,6 +420,7 @@ runs:
         CHANGELOG_FILE: ${{ steps.release_gen.outputs.changelog_file }}
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
         CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
+        CODEARTIFACT_NPM: ${{ inputs.aws-codeartifact-npm }}
         GH_TOKEN: ${{ steps.app-token.outputs.token || inputs.github-token }}
         GIT_TAG: ${{ steps.version.outputs.git_tag }}
         GIT_TAGS: ${{ steps.version.outputs.git_tags }}

@@ -149,4 +149,56 @@ expect "maven-publish: version in CodeArtifact on the first attempt: hint to rel
 out=$(publish maven-publish.sh 2 "$MVN_EXISTS")
 expect "maven-publish: version in CodeArtifact on a re-run: ignored" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
+
+# npm_codeartifact <package name> [run attempt] [output of the failing npm]: prints the npm call, its user config
+# and the token in its env, aws stub answers with the endpoint and the token
+npm_codeartifact() {
+  local dir="$STUB_DIR/ca" code=0 out
+  mkdir -p "$dir/bin" "$dir/dir"
+  echo "{ \"name\": \"$1\", \"version\": \"1.2.4\" }" > "$dir/dir/package.json"
+  cat > "$dir/bin/aws" <<'STUB'
+#!/bin/sh
+echo "aws $*" >> "$STUB_LOG"
+case "$2" in
+  get-repository-endpoint) echo https://org-123456789012.d.codeartifact.us-east-1.amazonaws.com/npm/npm/ ;;
+  get-authorization-token) echo secret-token ;;
+esac
+STUB
+  cat > "$dir/bin/npm" <<'STUB'
+#!/bin/sh
+echo "npm $*"
+cat "$NPM_CONFIG_USERCONFIG"
+echo "env $CODEARTIFACT_AUTH_TOKEN"
+[ -z "$STUB_NPM_ERROR" ] || { echo "$STUB_NPM_ERROR"; exit 1; }
+STUB
+  chmod +x "$dir/bin/aws" "$dir/bin/npm"
+  : > "$STUB_LOG"
+  out=$(cd "$dir/dir" && AWS_ACCOUNT=123456789012 AWS_REGION=us-east-1 CHANNEL=latest CODEARTIFACT_DOMAIN=org \
+    CODEARTIFACT_REPOSITORY=npm GITHUB_RUN_ATTEMPT=${2:-1} STUB_NPM_ERROR=${3:-} VERSION=1.2.4 PATH="$dir/bin:$PATH" \
+    bash "$ROOT/scripts/npm-codeartifact-publish.sh" 2>&1) || code=$?
+  printf '%s\nexit %s\n' "$out" "$code"
+}
+
+CA_HOST=org-123456789012.d.codeartifact.us-east-1.amazonaws.com
+# shellcheck disable=SC2016 # npm expands the variable, not the shell
+expect "npm-codeartifact: scoped package: registry of the scope is set too, token is masked and only in env" \
+  "$(npm_codeartifact @org/app)" \
+  "::add-mask::secret-token
+npm publish --tag latest --registry=https://$CA_HOST/npm/npm/ --@org:registry=https://$CA_HOST/npm/npm/
+//$CA_HOST/npm/npm/:_authToken="'${CODEARTIFACT_AUTH_TOKEN}'"
+env secret-token
+exit 0"
+expect "npm-codeartifact: domain owner and repository are passed to aws" "$(head -1 "$STUB_LOG")" \
+  "aws codeartifact get-repository-endpoint --repository npm --format npm --query repositoryEndpoint --domain org --domain-owner 123456789012 --region us-east-1 --output text"
+expect "npm-codeartifact: package without a scope" "$(npm_codeartifact app | grep "^npm publish")" \
+  "npm publish --tag latest --registry=https://$CA_HOST/npm/npm/"
+out=$(npm_codeartifact @org/app 1 "npm error code E409")
+expect "npm-codeartifact: version exists on the first attempt: hint to release the next version" \
+  "$(has "$out" "::error::1.2.4 is already in CodeArtifact, published by a release run that failed after it") ${out##*exit }" "1 1"
+out=$(npm_codeartifact @org/app 2 "npm error code E409")
+expect "npm-codeartifact: version exists on a re-run: ignored" \
+  "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
+out=$(npm_codeartifact @org/app 2 "npm error code E403")
+expect "npm-codeartifact: other error on a re-run fails" "$(has "$out" "::error::") ${out##*exit }" "0 1"
+
 [ "$failures" -eq 0 ] || { echo "$failures test(s) failed"; exit 1; }

@@ -21,6 +21,17 @@ You either need to change it OR change configuration to make patch bump on 'docs
 see [Conventional Commits](./features/conventional-commits.md) for details
 - you did 'squash' commits and forgot to add a conventional commit message to the squashed commit
 
+## 5. Publish artifacts
+
+Error: `<version> is already in CodeArtifact, published by a release run that failed after it`
+(for npmjs: `is already on npm`)<br>
+Reason: an earlier run published this version and failed before the git push, and the registry never takes a version twice<br>
+Solution: "Re-run failed jobs" of that run or release the next version, see [Idempotency](./features/idempotency.md)
+
+Error: `AccessDeniedException` in the step "Publish npm to CodeArtifact"<br>
+Reason: IAM role from `aws-role` has no permissions for CodeArtifact<br>
+Solution: see the permissions in [AWS CodeArtifact npm](./artifact-types/aws-codeartifact-npm.md)
+
 ## 6. Git push
 
 Error: GH013: Repository rule violations found for refs/heads/_branch-name_<br>
