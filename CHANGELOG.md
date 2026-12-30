@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.1.0-beta.1](https://github.com/agilecustoms/release/compare/v7.0.1-beta.1...v7.1.0-beta.1) (2026-12-30)
+
+### Features
+
+* publish npm package to AWS CodeArtifact ([cce7133](https://github.com/agilecustoms/release/commit/cce713301c023c6045f2baf930b124c7e2cc3411))
+
+
 ## [7.0.1-beta.1](https://github.com/agilecustoms/release/compare/v7.0.0...v7.0.1-beta.1) (2026-12-26)
 
 ### Miscellaneous
