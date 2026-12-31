@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Publish package in npmjs (or CodeArtifact, see npm-codeartifact-publish.sh).
+# Publish package with npm: in npmjs by default, npm-codeartifact-publish.sh calls it to publish in CodeArtifact.
 # On re-run, ignore "version already exists" (published by the previous attempt)
-# Inputs (env): CHANNEL (npm dist-tag), VERSION. Access (public/restricted) comes from publishConfig.access of package.json,
-#  REGISTRY_NAME (optional, default npm) for messages
+# Inputs (env): CHANNEL (npm dist-tag), VERSION,
+#  REGISTRY_NAME (npm by default, or CodeArtifact): error messages and how "version already exists" is detected.
+#  Access (public/restricted) comes from publishConfig.access of package.json
 # Arguments: extra options of 'npm publish'
 set -eo pipefail
 
