@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish package in AWS CodeArtifact npm repository: get its endpoint and a token, then the same as in npmjs
+# Publish package in AWS CodeArtifact npm repository: get its endpoint and a token, then npm-publish.sh
 # Inputs (env): AWS_ACCOUNT, AWS_REGION, CODEARTIFACT_DOMAIN, CODEARTIFACT_REPOSITORY, CHANNEL, VERSION.
 #  AWS credentials come from the "Log in AWS" step
 set -eo pipefail
@@ -28,4 +28,7 @@ name=$(jq -r '.name // ""' package.json)
 if [[ "$name" == @*/* ]]; then
   args+=("--${name%%/*}:registry=$registry")
 fi
-REGISTRY_NAME=CodeArtifact bash "$(dirname "$0")/npm-publish.sh" "${args[@]}"
+# CodeArtifact has its own wording, so any E409 (as for maven)
+export VERSION_EXISTS_REGEX="cannot publish over (the )?previously|code E409|409 Conflict"
+export VERSION_LOCATION="in CodeArtifact"
+bash "$(dirname "$0")/npm-publish.sh" "${args[@]}"

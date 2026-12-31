@@ -112,20 +112,20 @@ publish() {
 has() { grep -cF -- "$2" <<< "$1"; }
 
 NPM_EXISTS="npm error You cannot publish over the previously published versions: 1.2.4."
-out=$(publish npm-publish.sh 1 "$NPM_EXISTS")
-expect "npm-publish: version on npm on the first attempt: hint to release the next version" \
+out=$(publish npm-publish-npmjs.sh 1 "$NPM_EXISTS")
+expect "npm-publish-npmjs: version on npm on the first attempt: hint to release the next version" \
   "$(has "$out" "::error::1.2.4 is already on npm, published by a release run that failed after it") ${out##*exit }" "1 1"
-out=$(publish npm-publish.sh 2 "$NPM_EXISTS")
-expect "npm-publish: version on npm on a re-run: published by the earlier attempt, ignored (release-test X69)" \
+out=$(publish npm-publish-npmjs.sh 2 "$NPM_EXISTS")
+expect "npm-publish-npmjs: version on npm on a re-run: published by the earlier attempt, ignored (release-test X69)" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
-out=$(publish npm-publish.sh 2 'npm error 409 Conflict - PUT https://registry.npmjs.org/@org%2fapp - Cannot publish over previously staged version "1.2.4".')
-expect "npm-publish: trusted publishing wording (E409 'previously staged version') on a re-run: ignored (release-test X69)" \
+out=$(publish npm-publish-npmjs.sh 2 'npm error 409 Conflict - PUT https://registry.npmjs.org/@org%2fapp - Cannot publish over previously staged version "1.2.4".')
+expect "npm-publish-npmjs: trusted publishing wording (E409 'previously staged version') on a re-run: ignored (release-test X69)" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
-out=$(publish npm-publish.sh 2 "npm error code E403")
-expect "npm-publish: other error on a re-run fails w/o hint" "$(has "$out" "::error::") ${out##*exit }" "0 1"
+out=$(publish npm-publish-npmjs.sh 2 "npm error code E403")
+expect "npm-publish-npmjs: other error on a re-run fails w/o hint" "$(has "$out" "::error::") ${out##*exit }" "0 1"
 
-out=$(publish npm-publish.sh 1 "npm error code ENEEDAUTH")
-expect "npm-publish: no sign-in: hint on npm version and trusted publisher (release-test P19)" \
+out=$(publish npm-publish-npmjs.sh 1 "npm error code ENEEDAUTH")
+expect "npm-publish-npmjs: no sign-in: hint on npm version and trusted publisher (release-test P19)" \
   "$(has "$out" "::error::npm could not sign in. Trusted publishing needs npm 11.5.1+") ${out##*exit }" "1 1"
 
 # npm_tag <channel>: the dist-tag npm publish gets
@@ -134,13 +134,13 @@ npm_tag() {
   printf '#!/bin/sh\necho "npm $*"\n' > "$STUB_DIR/tag/bin/npm"
   chmod +x "$STUB_DIR/tag/bin/npm"
   (cd "$STUB_DIR/tag/dir" && CHANNEL=$1 GITHUB_RUN_ATTEMPT=1 VERSION=1.2.4 PATH="$STUB_DIR/tag/bin:$PATH" \
-    bash "$ROOT/scripts/npm-publish.sh" 2>&1) | grep -oE -- "--tag [^ ]+" | cut -d' ' -f2
+    bash "$ROOT/scripts/npm-publish-npmjs.sh" 2>&1) | grep -oE -- "--tag [^ ]+" | cut -d' ' -f2
 }
 
-expect "npm-publish: channel is the dist-tag" "$(npm_tag latest) $(npm_tag next) $(npm_tag beta)" "latest next beta"
-expect "npm-publish: maintenance channel (version range) gets prefix release- (release-test P17)" \
+expect "npm-publish-npmjs: channel is the dist-tag" "$(npm_tag latest) $(npm_tag next) $(npm_tag beta)" "latest next beta"
+expect "npm-publish-npmjs: maintenance channel (version range) gets prefix release- (release-test P17)" \
   "$(npm_tag 1.x.x) $(npm_tag 1.x) $(npm_tag 1.5.x) $(npm_tag v2)" "release-1.x.x release-1.x release-1.5.x release-v2"
-expect "npm-publish: channel that only starts with a number is not a range" "$(npm_tag 1.x-legacy)" "1.x-legacy"
+expect "npm-publish-npmjs: channel that only starts with a number is not a range" "$(npm_tag 1.x-legacy)" "1.x-legacy"
 
 MVN_EXISTS="[ERROR] Failed to deploy artifacts: status code: 409, reason phrase: Conflict (409)"
 out=$(publish maven-publish.sh 1 "$MVN_EXISTS")
@@ -196,30 +196,30 @@ STUB
   : > "$STUB_LOG"
   out=$(cd "$dir/dir" && AWS_ACCOUNT=123456789012 AWS_REGION=us-east-1 CHANNEL=latest CODEARTIFACT_DOMAIN=org \
     CODEARTIFACT_REPOSITORY=npm GITHUB_RUN_ATTEMPT=${2:-1} STUB_NPM_ERROR=${3:-} VERSION=1.2.4 PATH="$dir/bin:$PATH" \
-    bash "$ROOT/scripts/npm-codeartifact-publish.sh" 2>&1) || code=$?
+    bash "$ROOT/scripts/npm-publish-codeartifact.sh" 2>&1) || code=$?
   printf '%s\nexit %s\n' "$out" "$code"
 }
 
 CA_HOST=org-123456789012.d.codeartifact.us-east-1.amazonaws.com
 # shellcheck disable=SC2016 # npm expands the variable, not the shell
-expect "npm-codeartifact: scoped package: registry of the scope is set too, token is masked and only in env" \
+expect "npm-publish-codeartifact: scoped package: registry of the scope is set too, token is masked and only in env" \
   "$(npm_codeartifact @org/app)" \
   "::add-mask::secret-token
 npm publish --tag latest --registry=https://$CA_HOST/npm/npm/ --@org:registry=https://$CA_HOST/npm/npm/
 //$CA_HOST/npm/npm/:_authToken="'${CODEARTIFACT_AUTH_TOKEN}'"
 env secret-token
 exit 0"
-expect "npm-codeartifact: domain owner and repository are passed to aws" "$(head -1 "$STUB_LOG")" \
+expect "npm-publish-codeartifact: domain owner and repository are passed to aws" "$(head -1 "$STUB_LOG")" \
   "aws codeartifact get-repository-endpoint --repository npm --format npm --query repositoryEndpoint --domain org --domain-owner 123456789012 --region us-east-1 --output text"
-expect "npm-codeartifact: package without a scope" "$(npm_codeartifact app | grep "^npm publish")" \
+expect "npm-publish-codeartifact: package without a scope" "$(npm_codeartifact app | grep "^npm publish")" \
   "npm publish --tag latest --registry=https://$CA_HOST/npm/npm/"
 out=$(npm_codeartifact @org/app 1 "npm error code E409")
-expect "npm-codeartifact: version exists on the first attempt: hint to release the next version" \
+expect "npm-publish-codeartifact: version exists on the first attempt: hint to release the next version" \
   "$(has "$out" "::error::1.2.4 is already in CodeArtifact, published by a release run that failed after it") ${out##*exit }" "1 1"
 out=$(npm_codeartifact @org/app 2 "npm error code E409")
-expect "npm-codeartifact: version exists on a re-run: ignored" \
+expect "npm-publish-codeartifact: version exists on a re-run: ignored" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
 out=$(npm_codeartifact @org/app 2 "npm error code E403")
-expect "npm-codeartifact: other error on a re-run fails" "$(has "$out" "::error::") ${out##*exit }" "0 1"
+expect "npm-publish-codeartifact: other error on a re-run fails" "$(has "$out" "::error::") ${out##*exit }" "0 1"
 
 [ "$failures" -eq 0 ] || { echo "$failures test(s) failed"; exit 1; }

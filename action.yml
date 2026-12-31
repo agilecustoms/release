@@ -340,7 +340,7 @@ runs:
       env:
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
         VERSION: ${{ steps.version.outputs.version }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish.sh"
+      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish-npmjs.sh"
 
     - name: Publish npm to CodeArtifact
       if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-npm == 'true' && inputs.dev-release != 'true')
@@ -352,7 +352,7 @@ runs:
         CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
         CODEARTIFACT_REPOSITORY: ${{ steps.init.outputs.codeartifact_repository }}
         VERSION: ${{ steps.version.outputs.version }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/npm-codeartifact-publish.sh"
+      run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish-codeartifact.sh"
 
     # maven.main.skip=true (from Maven 3.9.0) to skip main sources compilation
     # maven.test.skip=true skips tests compilation and running (-DskipTests just skips running)
