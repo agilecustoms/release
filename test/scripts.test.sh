@@ -150,6 +150,27 @@ out=$(publish maven-publish.sh 2 "$MVN_EXISTS")
 expect "maven-publish: version in CodeArtifact on a re-run: ignored" \
   "$(has "$out" "Ignore error 'version already exist' for run attempt 2") ${out##*exit }" "1 0"
 
+# codeartifact_repository <aws-codeartifact-maven> <aws-codeartifact-npm> <aws-codeartifact-repository>:
+# prints the output of init.sh (or its error) and exit code
+codeartifact_repository() {
+  local dir="$STUB_DIR/init" code=0 err
+  mkdir -p "$dir"
+  : > "$dir/output"
+  err=$(cd "$dir" && AWS_ACCOUNT=123456789012 AWS_REGION=us-east-1 AWS_ROLE=ci/publisher AWS_CODEARTIFACT_DOMAIN=org \
+    AWS_CODEARTIFACT_MAVEN=$1 AWS_CODEARTIFACT_NPM=$2 AWS_CODEARTIFACT_REPOSITORY=$3 \
+    GITHUB_OUTPUT="$dir/output" GITHUB_REPOSITORY=org/app bash "$ROOT/scripts/init.sh" 2>&1) || code=$?
+  echo "$(sed -n 's/^codeartifact_repository=//p' "$dir/output")$err exit $code"
+}
+
+expect "init: CodeArtifact repository is maven by default for maven" \
+  "$(codeartifact_repository publish false ''), $(codeartifact_repository build false '')" "maven exit 0, maven exit 0"
+expect "init: CodeArtifact repository is npm by default for npm" "$(codeartifact_repository '' true '')" "npm exit 0"
+expect "init: CodeArtifact repository from the input" \
+  "$(codeartifact_repository publish false libs), $(codeartifact_repository '' true libs)" "libs exit 0, libs exit 0"
+expect "init: no CodeArtifact, no repository" "$(codeartifact_repository '' false libs)" " exit 0"
+expect "init: maven and npm together fail" "$(codeartifact_repository build true '')" \
+  "Error: aws-codeartifact-maven and aws-codeartifact-npm cannot be used together exit 1"
+
 # npm_codeartifact <package name> [run attempt] [output of the failing npm]: prints the npm call, its user config
 # and the token in its env, aws stub answers with the endpoint and the token
 npm_codeartifact() {

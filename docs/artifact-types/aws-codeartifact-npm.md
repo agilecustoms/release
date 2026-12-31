@@ -53,7 +53,7 @@ Besides the release workflow, the next infrastructure pieces must be aligned:
    `codeartifact:ReadFromRepository`, `codeartifact:PublishPackageVersion`, `codeartifact:PutPackageMetadata`
    and `sts:GetServiceBearerToken`. You can use Terraform module [ci-publisher][ci-publisher]
 3. You need to have a CodeArtifact _domain_ and _repository_ created in the account `aws-account`.
-   The action expects the repository name `npm`, set another one with `aws-codeartifact-npm-repository`
+   The action expects the repository name `npm`, set another one with `aws-codeartifact-repository`
 
 No `.npmrc` and no `publishConfig.registry` are needed: the action gets the repository endpoint and a token (15 minutes),
 and they win over the registry set in the project. The runner needs Node, AWS CLI and `jq`:
@@ -63,7 +63,8 @@ The version in `package.json` is the one that gets published, so `aws-codeartifa
 `update-version-in-manifest: false` fails right after the version generation.
 The release channel becomes the npm dist-tag, same as in [npmjs](./npmjs.md)
 
-`npm-publish: true` can be set together with `aws-codeartifact-npm: true`: the package goes to both registries
+`npm-publish: true` can be set together with `aws-codeartifact-npm: true`: the package goes to both registries.
+`aws-codeartifact-maven` can't: a repo publishes one library, either maven or npm
 
 ## Dev-release
 

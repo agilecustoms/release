@@ -111,8 +111,7 @@ _There are no required inputs. The action only controls that the combination of 
 | aws-codeartifact-domain        |                   | AWS CodeArtifact domain name, e.g., `mycompany`                |
 | aws-codeartifact-maven         |                   | `build` or `publish`, see details                              |
 | aws-codeartifact-npm           | false             | If true, publish npm package, [example][aws-codeartifact-npm]  |
-| aws-codeartifact-npm-repository | npm              | CodeArtifact repository, used with `aws-codeartifact-npm`      |
-| aws-codeartifact-repository    | maven             | CodeArtifact repository, used with `aws-codeartifact-maven`    |
+| aws-codeartifact-repository    |                   | AWS CodeArtifact repository name, see details                  |
 | aws-ecr                        |                   | If true, push docker image to AWS ECR, [example][aws-ecr]      |
 | aws-region                     |                   | AWS region                                                     |
 | aws-role                       |                   | AWS IAM role to assume to publish, e.g., `ci/publisher`        |
@@ -141,7 +140,9 @@ _There are no required inputs. The action only controls that the combination of 
 Details:
 - `aws-account`: AWS account to publish artifacts to. Not needed if there are no artifacts, just a git tag
 - `aws-codeartifact-maven`: Two possible values: build and publish.
-  publish - publish maven artifacts to AWS CodeArtifact, build - just access CodeArtifact to update version in pom.xml
+  publish - publish maven artifacts to AWS CodeArtifact, build - just access CodeArtifact to update version in pom.xml.
+  Can't be used together with `aws-codeartifact-npm`: a repo publishes one library, either maven or npm
+- `aws-codeartifact-repository`: default is `maven` with `aws-codeartifact-maven`, `npm` with `aws-codeartifact-npm`
 - `aws-s3-dir`: Allows you to specify AWS S3 bucket directory to upload artifacts to.
   By default, just place in `bucket/{repo-name}/{version}/*`
 - `dev-release`: Allows you to create a temporary named release, mainly for dev testing.

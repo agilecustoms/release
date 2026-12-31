@@ -24,14 +24,9 @@ inputs:
     description: 'If true, then publish npm package to AWS CodeArtifact'
     required: false
     default: 'false'
-  aws-codeartifact-npm-repository:
-    description: 'CodeArtifact repository name for npm package, e.g., `npm`'
-    required: false
-    default: 'npm'
   aws-codeartifact-repository:
-    description: 'CodeArtifact repository name for maven artifacts, e.g., `maven`'
+    description: 'CodeArtifact repository name. Default is `maven` with `aws-codeartifact-maven`, `npm` with `aws-codeartifact-npm`'
     required: false
-    default: 'maven'
   aws-ecr:
     description: 'If true, then push docker image to ECR'
     required: false
@@ -156,6 +151,7 @@ runs:
         AWS_CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
         AWS_CODEARTIFACT_MAVEN: ${{ inputs.aws-codeartifact-maven }}
         AWS_CODEARTIFACT_NPM: ${{ inputs.aws-codeartifact-npm }}
+        AWS_CODEARTIFACT_REPOSITORY: ${{ inputs.aws-codeartifact-repository }}
         AWS_ECR: ${{ inputs.aws-ecr }}
         AWS_REGION: ${{ inputs.aws-region }}
         AWS_ROLE: ${{ inputs.aws-role }}
@@ -282,7 +278,7 @@ runs:
       with:
         aws-account: ${{ inputs.aws-account }}
         aws-codeartifact-domain: ${{ inputs.aws-codeartifact-domain }}
-        aws-codeartifact-repository: ${{ inputs.aws-codeartifact-repository }}
+        aws-codeartifact-repository: ${{ steps.init.outputs.codeartifact_repository }}
         aws-login: false # we already logged in AWS in a previous step
         aws-region: ${{ inputs.aws-region }}
         aws-role: ${{ inputs.aws-role }}
@@ -354,7 +350,7 @@ runs:
         AWS_REGION: ${{ inputs.aws-region }}
         CHANNEL: ${{ steps.release_gen.outputs.channel }}
         CODEARTIFACT_DOMAIN: ${{ inputs.aws-codeartifact-domain }}
-        CODEARTIFACT_REPOSITORY: ${{ inputs.aws-codeartifact-npm-repository }}
+        CODEARTIFACT_REPOSITORY: ${{ steps.init.outputs.codeartifact_repository }}
         VERSION: ${{ steps.version.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/npm-codeartifact-publish.sh"
 
