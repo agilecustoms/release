@@ -334,7 +334,7 @@ runs:
 
     # get namespace from package.json: "name": "@company/my-package", then find mapping namespace => npm repo in .npmrc file
     # since there is no .npmrc file, do publish in npmjs.com npm registry
-    - name: Publish in npmjs
+    - name: npm publish to npmjs
       if: inputs.dry-run != 'true' && (inputs.npm-publish == 'true' && inputs.dev-release != 'true')
       shell: bash
       env:
@@ -342,7 +342,7 @@ runs:
         VERSION: ${{ steps.version.outputs.version }}
       run: bash "$GITHUB_ACTION_PATH/scripts/npm-publish-npmjs.sh"
 
-    - name: Publish npm to CodeArtifact
+    - name: npm publish to CodeArtifact
       if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-npm == 'true' && inputs.dev-release != 'true')
       shell: bash
       env:
@@ -359,7 +359,7 @@ runs:
     # it does repackage though! (this is for good, bcz pom versions changed)
     # 'deploy' still runs all earlier phases (validate..verify), so skip checks that already ran in the build job:
     # checkstyle and enforcer (validate), jacoco (no execution data anyway since tests are skipped)
-    - name: Publish maven to CodeArtifact
+    - name: Maven publish to CodeArtifact
       if: inputs.dry-run != 'true' && (inputs.aws-codeartifact-maven == 'publish' && inputs.dev-release != 'true')
       shell: bash
       env:
@@ -379,7 +379,7 @@ runs:
         session-token: ${{ steps.login-aws.outputs.aws-session-token }}
         versions: ${{ steps.version.outputs.tags }}
 
-    - name: Push Docker image in ECR
+    - name: Docker push to ECR
       if: inputs.dry-run != 'true' && (inputs.aws-ecr == 'true')
       shell: bash
       env:
@@ -389,7 +389,7 @@ runs:
         TAGS: ${{ steps.version.outputs.tags }}
       run: bash "$GITHUB_ACTION_PATH/scripts/docker-push-ecr.sh"
 
-    - name: Push Docker image in Google Artifact Registry
+    - name: Docker push to Google Artifact Registry
       if: inputs.dry-run != 'true' && (inputs.gcp-artifact-repository)
       shell: bash
       env:

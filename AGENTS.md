@@ -25,10 +25,11 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
 | `README.md`                   | features, inputs/outputs tables                                                    |
 | `docs/`                       | artifact types, features, authorization; `docs/examples/`: copies of real repos    |
 
-## Script names
+## Script and step names
 
 A script that publishes an artifact is named `{tool}-{action}-{target}.sh` (ex: `npm-publish-npmjs.sh`,
-`docker-push-ecr.sh`), the common part of several targets is `{tool}-{action}.sh` (ex: `npm-publish.sh`)
+`docker-push-ecr.sh`), the common part of several targets is `{tool}-{action}.sh` (ex: `npm-publish.sh`).
+Its step in `action.yml` is named the same way: `{tool} {action} to {target}` (ex: `npm publish to npmjs`)
 
 ## Change together
 

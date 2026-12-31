@@ -28,7 +28,7 @@ Error: `<version> is already in CodeArtifact, published by a release run that fa
 Reason: an earlier run published this version and failed before the git push, and the registry never takes a version twice<br>
 Solution: "Re-run failed jobs" of that run or release the next version, see [Idempotency](./features/idempotency.md)
 
-Error: `AccessDeniedException` in the step "Publish npm to CodeArtifact"<br>
+Error: `AccessDeniedException` in the step "npm publish to CodeArtifact"<br>
 Reason: IAM role from `aws-role` has no permissions for CodeArtifact<br>
 Solution: see the permissions in [AWS CodeArtifact npm](./artifact-types/aws-codeartifact-npm.md)
 
