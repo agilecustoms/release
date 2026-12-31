@@ -364,7 +364,7 @@ runs:
       shell: bash
       env:
         VERSION: ${{ steps.version.outputs.version }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish.sh"
+      run: bash "$GITHUB_ACTION_PATH/scripts/maven-publish-codeartifact.sh"
 
     - name: Publish to S3
       if: inputs.dry-run != 'true' && (steps.init.outputs.aws_s3)
@@ -387,7 +387,7 @@ runs:
         ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         SERVICE: ${{ steps.init.outputs.service }}
         TAGS: ${{ steps.version.outputs.tags }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/ecr-push.sh"
+      run: bash "$GITHUB_ACTION_PATH/scripts/docker-push-ecr.sh"
 
     - name: Push Docker image in Google Artifact Registry
       if: inputs.dry-run != 'true' && (inputs.gcp-artifact-repository)
@@ -397,7 +397,7 @@ runs:
         GCP_ARTIFACT_REGISTRY: ${{ steps.init.outputs.gcp_artifact_registry }}
         SERVICE: ${{ steps.init.outputs.service }}
         TAGS: ${{ steps.version.outputs.tags }}
-      run: bash "$GITHUB_ACTION_PATH/scripts/gar-push.sh"
+      run: bash "$GITHUB_ACTION_PATH/scripts/docker-push-gar.sh"
 
 ## Phase 6 - Git push
 

@@ -25,6 +25,11 @@ Private agilecustoms repos use it via wrapper *gha-release*, which points to `ag
 | `README.md`                   | features, inputs/outputs tables                                                    |
 | `docs/`                       | artifact types, features, authorization; `docs/examples/`: copies of real repos    |
 
+## Script names
+
+A script that publishes an artifact is named `{tool}-{action}-{target}.sh` (ex: `npm-publish-npmjs.sh`,
+`docker-push-ecr.sh`), the common part of several targets is `{tool}-{action}.sh` (ex: `npm-publish.sh`)
+
 ## Change together
 
 - README inputs table must match `action.yml` inputs (names,
