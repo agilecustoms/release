@@ -1,5 +1,19 @@
 # Changelog
 
+## [7.1.0-beta.2](https://github.com/agilecustoms/release/compare/v7.1.0-beta.1...v7.1.0-beta.2) (2026-12-31)
+
+### Documentation
+
+* npm-publish.sh header: who calls it, what REGISTRY_NAME changes ([aee536b](https://github.com/agilecustoms/release/commit/aee536b3291dc90f79696db87e968f63da063a1c))
+
+### Miscellaneous
+
+* one input aws-codeartifact-repository for maven and npm ([5ceb5f1](https://github.com/agilecustoms/release/commit/5ceb5f1f3b6564f88e2248c09ed574abd559d16c))
+* publish scripts are named {tool}-{action}-{target}.sh ([0caa877](https://github.com/agilecustoms/release/commit/0caa877522c0e0423a76b724d63fe162fc79a2ce))
+* publish steps are named as their scripts: {tool} {action} to {target} ([0843078](https://github.com/agilecustoms/release/commit/0843078ae0be36eb905bc3c75e1e54f633554208))
+* split npm publish scripts: common npm-publish.sh, one entrypoint per registry ([cb41f2f](https://github.com/agilecustoms/release/commit/cb41f2f158feccbf43af3349f08770b127df8e46))
+
+
 ## [7.1.0-beta.1](https://github.com/agilecustoms/release/compare/v7.0.1-beta.1...v7.1.0-beta.1) (2026-12-30)
 
 ### Features
